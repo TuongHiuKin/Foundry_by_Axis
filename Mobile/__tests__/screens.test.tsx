@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import AuthForm from '@/components/auth-form'
 import Changelog from '@/components/changelog'
 import Top from '@/app/top'
+import Dashboard from '@/app/dashboard'
 import FeedbackForm from '@/components/feedback-form'
 import FeedbackItem from '@/components/feedback-item'
 import ProductCard from '@/components/product-card'
@@ -16,6 +17,9 @@ jest.mock('expo-router', () => ({
     return mockRouter
   },
   Link: ({ children }: { children: React.ReactNode }) => children,
+  Redirect: () => null,
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  useFocusEffect: (cb: () => void) => require('react').useEffect(cb, [cb]),
 }))
 
 const mockFetch = jest.fn()
@@ -263,5 +267,29 @@ describe('Top', () => {
     await waitFor(() => expect(screen.getByText('24 điểm')).toBeTruthy())
     expect(mockFetch.mock.calls[1][0]).toMatch(/\/leaderboard\/contributors$/)
     expect(screen.getByText('💬 Người góp ý tích cực')).toBeTruthy()
+  })
+})
+
+describe('Dashboard feedback-for-feedback', () => {
+  const dashboard = (over: object) => ({
+    products: [], total_products: 0, total_views: 0, total_feedbacks: 0,
+    status_counts: { new: 0, acknowledged: 0, in_progress: 0, done: 0, wont_do: 0 },
+    given_feedbacks: 1, needed_feedbacks: 3, unlocked: false, suggestions: [product], ...over,
+  })
+  const user = { id: 1, email: 'a@b.vn', name: 'A', role: 'user' as const }
+
+  it('shows progress and suggestions while locked', async () => {
+    mockFetch.mockReturnValue(reply(200, dashboard({})))
+    await withAuth(<Dashboard />, { user })
+    await waitFor(() => expect(screen.getByText('Bạn đã góp ý 1/3 sản phẩm để sản phẩm của bạn lên trang chủ')).toBeTruthy())
+    await fireEvent.press(screen.getByText('Sổ tay từ vựng · 3 góp ý'))
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: '/products/[id]', params: { id: '7' } })
+  })
+
+  it('hides progress once unlocked', async () => {
+    mockFetch.mockReturnValue(reply(200, dashboard({ unlocked: true, given_feedbacks: 3, suggestions: [] })))
+    await withAuth(<Dashboard />, { user })
+    await waitFor(() => expect(screen.getByText('Xin chào, A')).toBeTruthy())
+    expect(screen.queryByText(/lên trang chủ/)).toBeNull()
   })
 })

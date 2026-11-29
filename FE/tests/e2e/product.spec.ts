@@ -42,3 +42,19 @@ test('search filters products by title', async ({ page }) => {
   await page.getByPlaceholder('Tìm sản phẩm...').fill(unique)
   await expect(page.getByRole('heading', { name: unique })).toBeVisible()
 })
+
+test('new author must give feedback before their product reaches the home page', async ({ page }) => {
+  const title = `Locked ${Date.now()}`
+  await register(page, 'Tac gia moi', uniqueEmail('locked'))
+  await createProduct(page, title, 'Chua gop y cho ai')
+
+  await page.goto('/dashboard')
+  await expect(page.getByText('Bạn đã góp ý 0/3 sản phẩm để sản phẩm của bạn lên trang chủ')).toBeVisible()
+
+  const homeLoaded = page.waitForResponse((res) => res.url().includes('/api/products?'))
+  await page.goto('/')
+  await homeLoaded
+  await expect(page.getByRole('heading', { name: title })).toHaveCount(0)
+  await page.getByPlaceholder('Tìm sản phẩm...').fill(title)
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
+})

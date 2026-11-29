@@ -91,6 +91,14 @@ func markVoted(c *gin.Context, products []Product) error {
 	return rows.Err()
 }
 
+// Số sản phẩm của người khác tác giả cần góp ý để sản phẩm của mình lên trang chủ.
+const feedbackRuleNeeded = 3
+
+// Số sản phẩm khác nhau (của người khác) mà tác giả p.author_id đã góp ý.
+const givenFeedbacksSQL = `(SELECT COUNT(DISTINCT f.product_id) FROM feedbacks f
+  JOIN products op ON op.id = f.product_id
+  WHERE f.user_id = p.author_id AND op.author_id <> p.author_id)`
+
 // GET /api/products?q=tên&tag=game&sort=top
 func listProducts(c *gin.Context) {
 	q := "%" + c.Query("q") + "%"
@@ -99,8 +107,12 @@ func listProducts(c *gin.Context) {
 	if c.Query("sort") == "top" {
 		order = ` ORDER BY votes DESC, p.created_at DESC`
 	}
+	// Trang chủ (không tìm theo tên) chỉ hiện sản phẩm của tác giả đã "trả" đủ góp ý, admin và bài cũ được miễn.
+	searching := c.Query("q") != ""
 	products, err := queryProducts(c,
-		productSelect+` WHERE p.hidden = false AND p.title ILIKE $1 AND p.tags ILIKE $2`+order+` LIMIT 100`, q, tag)
+		productSelect+` WHERE p.hidden = false AND p.title ILIKE $1 AND p.tags ILIKE $2
+		  AND ($3 OR p.feedback_rule_exempt OR u.role = 'admin' OR `+givenFeedbacksSQL+` >= $4)`+order+` LIMIT 100`,
+		q, tag, searching, feedbackRuleNeeded)
 	if err != nil {
 		serverError(c, err)
 		return
@@ -266,11 +278,36 @@ func authorDashboard(c *gin.Context) {
 		statusCounts[status] = n
 	}
 
+	// Tiến độ "góp ý đổi góp ý" và gợi ý 3 sản phẩm ít góp ý nhất mà tôi chưa góp ý.
+	var given int
+	if err := db.QueryRow(c,
+		`SELECT COUNT(DISTINCT f.product_id) FROM feedbacks f JOIN products op ON op.id = f.product_id
+		 WHERE f.user_id = $1 AND op.author_id <> $1`, currentUserID(c)).Scan(&given); err != nil {
+		serverError(c, err)
+		return
+	}
+	unlocked := c.GetString("role") == "admin" || given >= feedbackRuleNeeded
+	suggestions := []Product{}
+	if !unlocked {
+		suggestions, err = queryProducts(c, productSelect+`
+			WHERE p.hidden = false AND p.author_id <> $1
+			  AND NOT EXISTS (SELECT 1 FROM feedbacks f WHERE f.product_id = p.id AND f.user_id = $1)
+			ORDER BY (SELECT COUNT(*) FROM feedbacks f WHERE f.product_id = p.id), p.created_at DESC LIMIT 3`, currentUserID(c))
+		if err != nil {
+			serverError(c, err)
+			return
+		}
+	}
+
 	c.JSON(200, gin.H{
-		"products":        products,
-		"total_products":  len(products),
-		"total_views":     totalViews,
-		"total_feedbacks": totalFeedbacks,
-		"status_counts":   statusCounts,
+		"given_feedbacks":  given,
+		"needed_feedbacks": feedbackRuleNeeded,
+		"unlocked":         unlocked,
+		"suggestions":      suggestions,
+		"products":         products,
+		"total_products":   len(products),
+		"total_views":      totalViews,
+		"total_feedbacks":  totalFeedbacks,
+		"status_counts":    statusCounts,
 	})
 }

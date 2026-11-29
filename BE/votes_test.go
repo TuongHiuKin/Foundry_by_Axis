@@ -56,6 +56,7 @@ func TestListSortTopAndVotedFlag(t *testing.T) {
 	newProduct(t, r, author, "Old", "")
 	popular := newProduct(t, r, author, "Popular", "")
 	newProduct(t, r, author, "New", "")
+	exemptAll(t)
 	doJSON(t, r, "POST", fmt.Sprintf("/api/products/%d/vote", popular), fan, nil)
 
 	_, list := doList(t, r, "GET", "/api/products?sort=top", fan)

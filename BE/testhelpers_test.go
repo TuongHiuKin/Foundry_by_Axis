@@ -30,7 +30,7 @@ func newTestServer(t *testing.T) *gin.Engine {
 	connectOnce.Do(func() { connectDB(url) })
 
 	_, err := db.Exec(context.Background(),
-		`TRUNCATE version_feedbacks, product_versions, notifications, feedback_replies, votes, reports, feedbacks, products, users RESTART IDENTITY CASCADE`)
+		`TRUNCATE mission_answers, product_missions, version_feedbacks, product_versions, notifications, feedback_replies, votes, reports, feedbacks, products, users RESTART IDENTITY CASCADE`)
 	if err != nil {
 		t.Fatalf("không xoá được dữ liệu test: %v", err)
 	}
@@ -101,4 +101,13 @@ func newProduct(t *testing.T, r *gin.Engine, token, title, tags string) int {
 		t.Fatalf("tạo sản phẩm thất bại: %d %v", code, res)
 	}
 	return int(res["id"].(float64))
+}
+
+// exemptAll miễn luật "góp ý đổi góp ý" cho mọi sản phẩm hiện có,
+// dùng cho test chỉ quan tâm đến lọc/sắp xếp trang chủ.
+func exemptAll(t *testing.T) {
+	t.Helper()
+	if _, err := db.Exec(context.Background(), `UPDATE products SET feedback_rule_exempt = true`); err != nil {
+		t.Fatal(err)
+	}
 }

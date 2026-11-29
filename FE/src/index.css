@@ -368,3 +368,5 @@ td button { margin-right: 6px; }
 .rank-title { flex: 1; min-width: 0; display: flex; flex-direction: column; color: inherit; }
 .rank-votes { font-weight: 700; color: var(--primary); white-space: nowrap; }
 .points { font-weight: 700; color: var(--violet); }
+.unlock { border-color: rgba(139, 92, 246, .35); background: var(--violet-soft); margin: 16px 0; }
+.unlock ul { margin: 4px 0 0; padding-left: 18px; }

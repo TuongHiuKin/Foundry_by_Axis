@@ -69,6 +69,10 @@ export type DashboardData = {
   total_views: number
   total_feedbacks: number
   status_counts: Record<FeedbackStatus, number>
+  given_feedbacks: number
+  needed_feedbacks: number
+  unlocked: boolean
+  suggestions: Product[]
 }
 
 export type Notification = {

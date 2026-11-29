@@ -105,3 +105,28 @@ CREATE TABLE IF NOT EXISTS version_feedbacks (
     feedback_id BIGINT NOT NULL REFERENCES feedbacks(id) ON DELETE CASCADE,
     PRIMARY KEY (version_id, feedback_id)
 );
+
+-- Góp ý đổi góp ý: sản phẩm chỉ lên trang chủ khi tác giả đã góp ý cho 3 sản phẩm của người khác.
+-- Sản phẩm đăng trước khi có luật này được miễn: thêm cột với mặc định true (các dòng cũ nhận true),
+-- rồi đổi mặc định sang false cho sản phẩm mới. Chạy lại nhiều lần vẫn an toàn.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS feedback_rule_exempt BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE products ALTER COLUMN feedback_rule_exempt SET DEFAULT false;
+
+-- Nhiệm vụ dùng thử: tác giả đặt tối đa 3 việc cụ thể cho người thử làm và trả lời.
+CREATE TABLE IF NOT EXISTS product_missions (
+    id         BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    position   INT    NOT NULL,              -- 1, 2, 3
+    title      TEXT   NOT NULL,
+    question   TEXT   NOT NULL DEFAULT '',   -- câu hỏi sau khi làm xong
+    UNIQUE (product_id, position)
+);
+
+-- Mỗi người trả lời mỗi nhiệm vụ một lần; gửi lại thì cập nhật câu trả lời.
+CREATE TABLE IF NOT EXISTS mission_answers (
+    mission_id BIGINT NOT NULL REFERENCES product_missions(id) ON DELETE CASCADE,
+    user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    answer     TEXT   NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (mission_id, user_id)
+);

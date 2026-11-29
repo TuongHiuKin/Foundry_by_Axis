@@ -34,6 +34,23 @@ export default function Dashboard() {
         <View style={{ gap: 12 }}>
           <Text style={styles.title}>Xin chào, {user.name}</Text>
           <Text style={[styles.muted, { textAlign: 'left' }]}>{user.email}</Text>
+          {d.unlocked === false && (
+            <Card>
+              <Text style={{ fontWeight: '700', color: colors.text }}>
+                Bạn đã góp ý {d.given_feedbacks}/{d.needed_feedbacks} sản phẩm để sản phẩm của bạn lên trang chủ
+              </Text>
+              {d.suggestions?.map((s) => (
+                <Text
+                  key={s.id}
+                  accessibilityRole="link"
+                  style={{ color: colors.primary, fontWeight: '600' }}
+                  onPress={() => router.push({ pathname: '/products/[id]', params: { id: String(s.id) } })}
+                >
+                  {s.title} · {s.feedback_count} góp ý
+                </Text>
+              ))}
+            </Card>
+          )}
           <View style={local.stats}>
             <Stat label="Sản phẩm" value={d.total_products} />
             <Stat label="Lượt xem" value={d.total_views} />
