@@ -10,7 +10,7 @@
     "android": {
       "package": "com.foundrybyaxis.app",
       "adaptiveIcon": {
-        "backgroundColor": "#FFF3EE",
+        "backgroundColor": "#EFF6FF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -26,7 +26,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FF6A3D",
+          "backgroundColor": "#315CF5",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

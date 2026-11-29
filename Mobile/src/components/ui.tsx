@@ -12,14 +12,15 @@ import {
 
 // Cùng bảng màu với web (FE/src/index.css).
 export const colors = {
-  bg: '#f7f7fb',
-  card: '#ffffff',
-  text: '#1c1c28',
-  muted: '#6b6b80',
-  primary: '#ff6a3d',
-  primarySoft: '#fff3ee',
-  border: '#e6e6ef',
-  danger: '#d93025',
+  bg: '#F8FAFF',
+  card: '#FFFFFF',
+  text: '#1E2440',
+  muted: '#626B7D',
+  primary: '#315CF5',
+  primarySoft: '#EFF6FF',
+  violet: '#8B5CF6',
+  border: '#E2E8F0',
+  danger: '#C8323B',
 }
 
 type ButtonProps = {
@@ -47,7 +48,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading 
       {loading ? (
         <ActivityIndicator color={ghost ? colors.primary : '#fff'} />
       ) : (
-        <Text style={[styles.buttonText, ghost && { color: colors.primary }]}>{title}</Text>
+        <Text style={[styles.buttonText, ghost && { color: colors.text }]}>{title}</Text>
       )}
     </Pressable>
   )
@@ -102,7 +103,7 @@ export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   content: { padding: 16, gap: 12 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  title: { fontSize: 22, fontWeight: '800', color: colors.text },
+  title: { fontSize: 24, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   h2: { fontSize: 18, fontWeight: '700', color: colors.text, marginTop: 8 },
   text: { fontSize: 15, color: colors.text, lineHeight: 22 },
   muted: { fontSize: 14, color: colors.muted, textAlign: 'center' },
@@ -112,31 +113,36 @@ export const styles = StyleSheet.create({
   between: { justifyContent: 'space-between' },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 14,
+    padding: 16,
     gap: 6,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   },
   button: {
     backgroundColor: colors.primary,
-    borderRadius: 10,
+    borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 46,
   },
-  buttonGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.primary },
+  buttonGhost: { backgroundColor: colors.card, borderWidth: 1, borderColor: '#CBD5E1' },
   buttonText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   field: { gap: 6 },
   label: { fontSize: 14, fontWeight: '600', color: colors.text },
   input: {
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
+    borderColor: '#CBD5E1',
+    borderRadius: 12,
+    paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
     color: colors.text,
@@ -150,7 +156,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipActive: { backgroundColor: colors.violet, borderColor: colors.violet },
   chipText: { color: colors.text, fontSize: 13 },
   chipTextActive: { color: '#fff', fontWeight: '700' },
 })

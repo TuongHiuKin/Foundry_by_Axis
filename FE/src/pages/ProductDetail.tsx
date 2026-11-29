@@ -67,68 +67,99 @@ export default function ProductDetail() {
 
   return (
     <div className="detail">
-      <div className="detail-head">
-        {product.image_url && <img src={product.image_url} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />}
-        <div>
-          <div className="row">
-            <h1>{product.title}</h1>
+      <article className="article">
+        <Link to="/" className="back">← Quay lại Khám phá</Link>
+        {product.tags && <p className="cat">{product.tags.split(',').map((t) => t.trim()).filter(Boolean).join(' · ')}</p>}
+        <h1>{product.title}</h1>
+        <p className="byline">
+          <span className="initial" aria-hidden="true">{product.author_name[0]}</span>
+          <span>bởi <b>{product.author_name}</b> · 👁 {product.views} lượt xem · ★ {product.avg_rating.toFixed(1)}</span>
+        </p>
+        {product.image_url && <img className="media-main" src={product.image_url} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />}
+        <p className="prose">{product.description}</p>
+
+        <section className="feedbacks">
+          <h2>Góp ý ({feedbacks.length})</h2>
+          {feedbacks.length > 0 && (
+            <p className="muted">Tác giả đã xử lý {handledCount(feedbacks)}/{feedbacks.length} góp ý</p>
+          )}
+          {user ? (
+            <form className="box" onSubmit={sendFeedback}>
+              <div className="row">
+                <label>Mục
+                  <select value={section} onChange={(e) => setSection(e.target.value)}>
+                    {SECTIONS.map((s) => <option key={s}>{s}</option>)}
+                  </select>
+                </label>
+                <label>Đánh giá
+                  <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
+                    {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)}</option>)}
+                  </select>
+                </label>
+              </div>
+              <textarea required minLength={5} placeholder="Bạn thấy sản phẩm thế nào?" value={content} onChange={(e) => setContent(e.target.value)} />
+              <button className="btn">Gửi góp ý</button>
+              {msg && <p className="muted">{msg}</p>}
+            </form>
+          ) : (
+            <p className="muted"><Link to="/login">Đăng nhập</Link> để góp ý.</p>
+          )}
+
+          {feedbacks.length > 0 && (
+            <label className="row small">
+              Lọc theo trạng thái
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                <option value="">Tất cả</option>
+                {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+          )}
+          {feedbacks.filter((f) => !statusFilter || f.status === statusFilter).map((f) => (
+            <FeedbackItem
+              key={f.id}
+              f={f}
+              productAuthorId={product.author_id}
+              onChanged={loadFeedbacks}
+              onReport={() => report({ feedback_id: f.id })}
+            />
+          ))}
+        </section>
+      </article>
+
+      <aside className="aside">
+        <div className="panel">
+          <h4>Trải nghiệm</h4>
+          {product.link ? (
+            <a className="btn" href={product.link} target="_blank" rel="noreferrer">Dùng thử</a>
+          ) : (
+            <p className="muted small">Tác giả chưa gắn link dùng thử.</p>
+          )}
+          <div className="row between">
+            <span className="muted small">Thấy hay thì vote nhé</span>
             <VoteButton productId={product.id} votes={product.votes} voted={product.voted} />
           </div>
-          <p className="muted">bởi <Link to={`/u/${product.author_id}`}>{product.author_name}</Link> · 👁 {product.views} lượt xem · ★ {product.avg_rating.toFixed(1)}</p>
-          <p className="pre">{product.description}</p>
+        </div>
+        <div className="panel">
+          <h4>Người đăng</h4>
           <div className="row">
-            {product.link && <a className="btn" href={product.link} target="_blank" rel="noreferrer">Dùng thử</a>}
-            {isOwner && <Link className="btn-ghost" to={`/products/${id}/edit`}>Sửa</Link>}
-            {isOwner && <button className="btn-ghost danger" onClick={remove}>Xoá</button>}
-            {user && !isOwner && <button className="btn-ghost" onClick={() => report({ product_id: product.id })}>Báo cáo</button>}
+            <span className="initial" aria-hidden="true">{product.author_name[0]}</span>
+            <Link to={`/u/${product.author_id}`}>{product.author_name}</Link>
           </div>
         </div>
-      </div>
-
-      <h2>Góp ý ({feedbacks.length})</h2>
-      {feedbacks.length > 0 && (
-        <p className="muted">Tác giả đã xử lý {handledCount(feedbacks)}/{feedbacks.length} góp ý</p>
-      )}
-      {user ? (
-        <form className="box" onSubmit={sendFeedback}>
-          <div className="row">
-            <label>Mục
-              <select value={section} onChange={(e) => setSection(e.target.value)}>
-                {SECTIONS.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </label>
-            <label>Đánh giá
-              <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
-                {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)}</option>)}
-              </select>
-            </label>
+        {isOwner && (
+          <div className="panel">
+            <h4>Quản lý bài</h4>
+            <Link className="btn-ghost" to={`/products/${id}/edit`}>Sửa</Link>
+            <button className="btn-ghost danger" onClick={remove}>Xoá</button>
           </div>
-          <textarea required minLength={5} placeholder="Bạn thấy sản phẩm thế nào?" value={content} onChange={(e) => setContent(e.target.value)} />
-          <button className="btn">Gửi góp ý</button>
-          {msg && <p className="muted">{msg}</p>}
-        </form>
-      ) : (
-        <p className="muted"><Link to="/login">Đăng nhập</Link> để góp ý.</p>
-      )}
-
-      {feedbacks.length > 0 && (
-        <label className="row small">
-          Lọc theo trạng thái
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">Tất cả</option>
-            {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-      )}
-      {feedbacks.filter((f) => !statusFilter || f.status === statusFilter).map((f) => (
-        <FeedbackItem
-          key={f.id}
-          f={f}
-          productAuthorId={product.author_id}
-          onChanged={loadFeedbacks}
-          onReport={() => report({ feedback_id: f.id })}
-        />
-      ))}
+        )}
+        {user && !isOwner && (
+          <div className="panel">
+            <h4>Báo cáo</h4>
+            <button className="btn-ghost" onClick={() => report({ product_id: product.id })}>Báo cáo</button>
+          </div>
+        )}
+      </aside>
     </div>
   )
 }

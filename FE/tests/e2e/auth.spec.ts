@@ -3,7 +3,7 @@ import { register, uniqueEmail } from './helpers'
 
 test('home page shows hero and call to action', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Nơi sản phẩm của bạn nhận góp ý thật' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Lắng nghe góc nhìn thật. Tiếp sức cho điều bạn tin.' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Bắt đầu miễn phí' })).toBeVisible()
 })
 
