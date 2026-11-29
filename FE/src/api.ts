@@ -63,7 +63,7 @@ export function handledCount(list: { status: FeedbackStatus }[]) {
 
 export type Notification = {
   id: number
-  type: 'feedback' | 'reply' | 'status' | 'hidden'
+  type: 'feedback' | 'reply' | 'status' | 'hidden' | 'mission'
   message: string
   link: string // đường dẫn trên web, ví dụ /products/5
   is_read: boolean
@@ -142,3 +142,22 @@ export type WeekLeaderboard = {
 }
 
 export type Contributor = { user_id: number; name: string; points: number; feedback_count: number; badges: Badge[] }
+
+// Nhiệm vụ dùng thử do tác giả đặt (tối đa 3).
+export type Mission = {
+  id: number
+  position: number
+  title: string
+  question: string
+  answer_count: number // số người đã làm
+  my_answer: string // câu trả lời của tôi, rỗng nếu chưa làm
+}
+
+export type MissionAnswer = {
+  mission_id: number
+  mission_title: string
+  user_id: number
+  user_name: string
+  answer: string
+  created_at: string
+}

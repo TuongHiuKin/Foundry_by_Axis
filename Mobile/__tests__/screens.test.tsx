@@ -3,6 +3,7 @@ import AuthForm from '@/components/auth-form'
 import Changelog from '@/components/changelog'
 import Top from '@/app/top'
 import Dashboard from '@/app/dashboard'
+import Missions from '@/components/missions'
 import FeedbackForm from '@/components/feedback-form'
 import FeedbackItem from '@/components/feedback-item'
 import ProductCard from '@/components/product-card'
@@ -291,5 +292,29 @@ describe('Dashboard feedback-for-feedback', () => {
     await withAuth(<Dashboard />, { user })
     await waitFor(() => expect(screen.getByText('Xin chào, A')).toBeTruthy())
     expect(screen.queryByText(/lên trang chủ/)).toBeNull()
+  })
+})
+
+describe('Missions', () => {
+  const mission = { id: 4, position: 1, title: 'Tạo ghi chú', question: 'Mất bao lâu?', answer_count: 2, my_answer: '' }
+
+  it('lets a tester answer a mission', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, [mission]))
+    mockFetch.mockReturnValueOnce(reply(200, { answer: '2 phút' }))
+    mockFetch.mockReturnValueOnce(reply(200, [{ ...mission, answer_count: 3, my_answer: '2 phút' }]))
+    await withAuth(<Missions productId={7} canAnswer />)
+    await waitFor(() => expect(screen.getByText('1. Tạo ghi chú')).toBeTruthy())
+    await fireEvent.changeText(screen.getByLabelText('Trả lời nhiệm vụ Tạo ghi chú'), '2 phút')
+    await fireEvent.press(screen.getByText('Đã làm xong'))
+    await waitFor(() => expect(screen.getByText('3 người đã làm')).toBeTruthy())
+    expect(mockFetch.mock.calls[1][0]).toMatch(/\/missions\/4\/answers$/)
+    expect(JSON.parse(mockFetch.mock.calls[1][1].body)).toEqual({ answer: '2 phút' })
+  })
+
+  it('hides the answer box for the author', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, [mission]))
+    await withAuth(<Missions productId={7} canAnswer={false} />)
+    await waitFor(() => expect(screen.getByText('1. Tạo ghi chú')).toBeTruthy())
+    expect(screen.queryByText('Đã làm xong')).toBeNull()
   })
 })

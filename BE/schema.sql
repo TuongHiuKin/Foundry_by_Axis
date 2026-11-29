@@ -79,7 +79,7 @@ ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new
 CREATE TABLE IF NOT EXISTS notifications (
     id         BIGSERIAL PRIMARY KEY,
     user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    type       TEXT NOT NULL,              -- 'feedback', 'reply', 'status', 'hidden'
+    type       TEXT NOT NULL,              -- 'feedback', 'reply', 'status', 'hidden', 'mission'
     message    TEXT NOT NULL,
     link       TEXT NOT NULL DEFAULT '',   -- đường dẫn trên web, ví dụ /products/5
     is_read    BOOLEAN NOT NULL DEFAULT false,

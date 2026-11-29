@@ -181,3 +181,31 @@ test('fixed feedback gives the writer reputation points', async ({ browser }) =>
   await authorPage.close()
   await testerPage.close()
 })
+
+test('author sets a trial mission and sees the tester answer', async ({ browser }) => {
+  const title = `Mission target ${Date.now()}`
+  const authorPage = await browser.newPage()
+  await register(authorPage, 'Tac gia', uniqueEmail('author'))
+  await createProduct(authorPage, title, 'Can nguoi thu')
+  const productUrl = authorPage.url()
+
+  await authorPage.getByRole('button', { name: '+ Đặt nhiệm vụ cho người thử' }).click()
+  await authorPage.getByLabel('Tên nhiệm vụ 1').fill('Tao mot ghi chu')
+  await authorPage.getByLabel('Câu hỏi nhiệm vụ 1').fill('Ban mat bao lau?')
+  await authorPage.getByRole('button', { name: 'Lưu nhiệm vụ' }).click()
+  await expect(authorPage.getByText('1. Tao mot ghi chu')).toBeVisible()
+
+  const testerPage = await browser.newPage()
+  await register(testerPage, 'Nguoi thu', uniqueEmail('tester'))
+  await testerPage.goto(productUrl)
+  await testerPage.getByLabel('Trả lời nhiệm vụ Tao mot ghi chu').fill('Khoang 2 phut')
+  await testerPage.getByRole('button', { name: 'Đã làm xong' }).click()
+  await expect(testerPage.getByText('✓ 1. Tao mot ghi chu')).toBeVisible()
+  await expect(testerPage.getByText('1 người đã làm')).toBeVisible()
+
+  await authorPage.reload()
+  await expect(authorPage.getByText('Câu trả lời của người thử')).toBeVisible()
+  await expect(authorPage.getByText(': Khoang 2 phut')).toBeVisible()
+  await authorPage.close()
+  await testerPage.close()
+})

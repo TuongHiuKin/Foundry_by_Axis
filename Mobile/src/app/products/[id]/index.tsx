@@ -4,6 +4,7 @@ import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router
 import FeedbackForm from '@/components/feedback-form'
 import Changelog from '@/components/changelog'
 import FeedbackItem from '@/components/feedback-item'
+import Missions from '@/components/missions'
 import ReportBox, { type ReportTarget } from '@/components/report-box'
 import VoteButton from '@/components/vote-button'
 import { Button, Card, ErrorView, Loading, colors, styles } from '@/components/ui'
@@ -102,6 +103,7 @@ export default function ProductDetail() {
       )}
       {reportTarget && <ReportBox target={reportTarget} onClose={() => setReportTarget(null)} />}
 
+      <Missions productId={p.id} canAnswer={!!user && !isOwner} />
       <Changelog productId={p.id} />
 
       <Text style={styles.h2}>Góp ý ({list.length})</Text>
