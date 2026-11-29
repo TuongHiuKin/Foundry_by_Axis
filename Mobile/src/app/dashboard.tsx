@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { Redirect, router, useFocusEffect } from 'expo-router'
 import { Button, Card, ErrorView, Loading, colors, styles } from '@/components/ui'
-import type { DashboardData } from '@/lib/api'
+import { STATUS_LABELS, type DashboardData, type FeedbackStatus } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useApi } from '@/lib/use-api'
 
@@ -38,6 +38,12 @@ export default function Dashboard() {
             <Stat label="Sản phẩm" value={d.total_products} />
             <Stat label="Lượt xem" value={d.total_views} />
             <Stat label="Góp ý" value={d.total_feedbacks} />
+          </View>
+          <Text style={styles.h2}>Góp ý theo trạng thái</Text>
+          <View style={[local.stats, { flexWrap: 'wrap' }]}>
+            {(Object.keys(STATUS_LABELS) as FeedbackStatus[]).map((s) => (
+              <Stat key={s} label={STATUS_LABELS[s]} value={d.status_counts?.[s] ?? 0} third />
+            ))}
           </View>
           <Button title="+ Đăng sản phẩm" onPress={() => router.push('/products/new')} />
           <Text style={styles.h2}>Sản phẩm của bạn</Text>
@@ -78,9 +84,10 @@ export default function Dashboard() {
   )
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+// third: chiếm khoảng 1/3 hàng để 5 trạng thái tự xuống dòng.
+function Stat({ label, value, third }: { label: string; value: number; third?: boolean }) {
   return (
-    <View style={local.stat}>
+    <View style={[local.stat, third && { flexBasis: '30%' }]}>
       <Text style={local.statValue}>{value}</Text>
       <Text style={[styles.muted, styles.small]}>{label}</Text>
     </View>

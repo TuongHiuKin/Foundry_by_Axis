@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import AuthForm from '@/components/auth-form'
 import FeedbackForm from '@/components/feedback-form'
+import FeedbackItem from '@/components/feedback-item'
 import ProductCard from '@/components/product-card'
+import VoteButton from '@/components/vote-button'
 import { AuthContext, type AuthState } from '@/lib/auth'
-import type { Product } from '@/lib/api'
+import type { Feedback, Product } from '@/lib/api'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) }
 jest.mock('expo-router', () => ({
@@ -37,6 +39,8 @@ const product: Product = {
   hidden: false,
   avg_rating: 4.5,
   feedback_count: 3,
+  votes: 2,
+  voted: false,
   created_at: '2026-11-01T00:00:00Z',
 }
 
@@ -125,5 +129,88 @@ describe('FeedbackForm', () => {
     await fireEvent.changeText(screen.getByLabelText('Nội dung góp ý'), 'Góp ý thêm lần nữa')
     await fireEvent.press(screen.getByRole('button', { name: 'Gửi góp ý' }))
     expect(await screen.findByText('Bạn vừa góp ý rồi, đợi 1 phút nhé')).toBeTruthy()
+  })
+})
+
+describe('VoteButton', () => {
+  it('sends a vote and shows the new count', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, { voted: true, votes: 3 }))
+    await withAuth(<VoteButton productId={7} votes={2} voted={false} />, {
+      user: { id: 1, email: 'a@b.vn', name: 'A', role: 'user' },
+    })
+    await fireEvent.press(screen.getByLabelText('Vote'))
+    await waitFor(() => expect(screen.getByText('▲ 3')).toBeTruthy())
+    expect(mockFetch.mock.calls[0][0]).toMatch(/\/products\/7\/vote$/)
+    expect(screen.getByLabelText('Bỏ vote')).toBeTruthy()
+  })
+
+  it('sends guests to login', async () => {
+    await withAuth(<VoteButton productId={7} votes={2} voted={false} />)
+    await fireEvent.press(screen.getByLabelText('Vote'))
+    expect(mockRouter.push).toHaveBeenCalledWith('/login')
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+})
+
+const feedback: Feedback = {
+  id: 5,
+  product_id: 7,
+  user_id: 3,
+  user_name: 'Minh',
+  section: 'giao diện',
+  rating: 4,
+  content: 'Nút đăng nhập hơi khó thấy',
+  status: 'new',
+  created_at: '2026-11-02T00:00:00Z',
+  replies: [
+    { id: 1, feedback_id: 5, user_id: 2, user_name: 'Lan', is_author: true, content: 'Cảm ơn bạn', created_at: '2026-11-02T01:00:00Z' },
+  ],
+}
+
+describe('FeedbackItem', () => {
+  it('shows replies with the author badge', async () => {
+    await withAuth(<FeedbackItem f={feedback} productAuthorId={2} onChanged={jest.fn()} onReport={jest.fn()} />)
+    expect(screen.getByText('Cảm ơn bạn')).toBeTruthy()
+    expect(screen.getByText('Lan · Tác giả')).toBeTruthy()
+    expect(screen.queryByLabelText('Trả lời góp ý của Minh')).toBeNull()
+  })
+
+  it('lets the feedback writer reply', async () => {
+    mockFetch.mockReturnValueOnce(reply(201, { id: 2 }))
+    const onChanged = jest.fn()
+    await withAuth(<FeedbackItem f={feedback} productAuthorId={2} onChanged={onChanged} onReport={jest.fn()} />, {
+      user: { id: 3, email: 'm@b.vn', name: 'Minh', role: 'user' },
+    })
+    await fireEvent.changeText(screen.getByLabelText('Trả lời góp ý của Minh'), 'Đổi màu cam nhé')
+    await fireEvent.press(screen.getByText('Trả lời'))
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(mockFetch.mock.calls[0][0]).toMatch(/\/feedbacks\/5\/replies$/)
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({ content: 'Đổi màu cam nhé' })
+  })
+
+  it('hides the reply box from other users', async () => {
+    await withAuth(<FeedbackItem f={feedback} productAuthorId={2} onChanged={jest.fn()} onReport={jest.fn()} />, {
+      user: { id: 9, email: 'x@b.vn', name: 'X', role: 'user' },
+    })
+    expect(screen.queryByLabelText('Trả lời góp ý của Minh')).toBeNull()
+  })
+})
+
+describe('FeedbackItem status', () => {
+  it('shows the status to everyone', async () => {
+    await withAuth(<FeedbackItem f={{ ...feedback, status: 'done' }} productAuthorId={2} onChanged={jest.fn()} onReport={jest.fn()} />)
+    expect(screen.getByLabelText('Trạng thái: Đã sửa')).toBeTruthy()
+  })
+
+  it('lets the product author change the status', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, { ok: true, status: 'in_progress' }))
+    const onChanged = jest.fn()
+    await withAuth(<FeedbackItem f={feedback} productAuthorId={2} onChanged={onChanged} onReport={jest.fn()} />, {
+      user: { id: 2, email: 'lan@b.vn', name: 'Lan', role: 'user' },
+    })
+    await fireEvent.press(screen.getByText('Đang làm'))
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(mockFetch.mock.calls[0][0]).toMatch(/\/feedbacks\/5\/status$/)
+    expect(mockFetch.mock.calls[0][1]).toMatchObject({ method: 'PUT', body: JSON.stringify({ status: 'in_progress' }) })
   })
 })

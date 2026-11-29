@@ -64,9 +64,16 @@ npm run dev               # mở http://localhost:5173
 |---|---|---|
 | POST | /api/auth/register, /api/auth/login | |
 | GET | /api/auth/me | ✔ |
-| GET | /api/products?q=&tag= , /api/products/:id | |
+| GET | /api/products?q=&tag=&sort=top , /api/products/:id | |
 | POST/PUT/DELETE | /api/products, /api/products/:id | ✔ (tác giả hoặc admin) |
-| GET/POST | /api/products/:id/feedbacks | POST ✔ |
+| POST | /api/products/:id/vote (bật/tắt vote) | ✔ |
+| GET/POST | /api/products/:id/feedbacks?status= | POST ✔ |
+| POST | /api/feedbacks/:id/replies | ✔ (tác giả sản phẩm hoặc người viết góp ý) |
+| PUT | /api/feedbacks/:id/status | ✔ (tác giả sản phẩm hoặc admin) |
+| GET | /api/notifications | ✔ |
+| POST | /api/notifications/:id/read, /api/notifications/read-all | ✔ |
+| GET | /api/users/:id (hồ sơ công khai) | |
+| PUT | /api/me/profile | ✔ |
 | POST | /api/reports | ✔ |
 | GET | /api/me/dashboard | ✔ |
 | GET/POST | /api/admin/... | ✔ admin |

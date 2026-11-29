@@ -1,12 +1,21 @@
 import { Link } from 'react-router-dom'
 import type { Product } from '../api'
+import VoteButton from './VoteButton'
 
 export default function ProductCard({ p }: { p: Product }) {
   return (
     <Link to={`/products/${p.id}`} className="card">
-      {p.image_url ? <img src={p.image_url} alt="" /> : <div className="img-placeholder">{p.title[0]}</div>}
+      {p.image_url ? (
+        // Ảnh lỗi (ví dụ file Drive đã bị xoá) thì ẩn đi.
+        <img src={p.image_url} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
+      ) : (
+        <div className="img-placeholder">{p.title[0]}</div>
+      )}
       <div className="card-body">
-        <h3>{p.title}</h3>
+        <div className="row between">
+          <h3>{p.title}</h3>
+          <VoteButton key={`${p.votes}-${p.voted}`} productId={p.id} votes={p.votes} voted={p.voted} />
+        </div>
         <p className="muted small">bởi {p.author_name}</p>
         <p className="clamp">{p.description}</p>
         <div className="meta small muted">

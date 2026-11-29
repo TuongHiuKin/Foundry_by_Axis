@@ -49,8 +49,9 @@ func setupRoutes(r *gin.Engine) {
 	api.GET("/auth/me", requireLogin, me)
 
 	// Sản phẩm: ai cũng xem được, phải đăng nhập mới đăng/sửa/xoá
-	api.GET("/products", listProducts)
-	api.GET("/products/:id", getProduct)
+	api.GET("/products", optionalLogin, listProducts)
+	api.GET("/products/:id", optionalLogin, getProduct)
+	api.POST("/products/:id/vote", requireLogin, toggleVote)
 	api.POST("/products", requireLogin, createProduct)
 	api.PUT("/products/:id", requireLogin, updateProduct)
 	api.DELETE("/products/:id", requireLogin, deleteProduct)
@@ -58,9 +59,20 @@ func setupRoutes(r *gin.Engine) {
 	// Góp ý
 	api.GET("/products/:id/feedbacks", listFeedbacks)
 	api.POST("/products/:id/feedbacks", requireLogin, createFeedback)
+	api.POST("/feedbacks/:id/replies", requireLogin, createReply)
+	api.PUT("/feedbacks/:id/status", requireLogin, updateFeedbackStatus)
 
 	// Báo cáo vi phạm
 	api.POST("/reports", requireLogin, createReport)
+
+	// Thông báo trong app
+	api.GET("/notifications", requireLogin, listNotifications)
+	api.POST("/notifications/read-all", requireLogin, readAllNotifications)
+	api.POST("/notifications/:id/read", requireLogin, readNotification)
+
+	// Hồ sơ công khai
+	api.GET("/users/:id", optionalLogin, getProfile)
+	api.PUT("/me/profile", requireLogin, updateProfile)
 
 	// Dashboard của tác giả
 	api.GET("/me/dashboard", requireLogin, authorDashboard)

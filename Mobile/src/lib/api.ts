@@ -18,16 +18,48 @@ export type Product = {
   hidden: boolean
   avg_rating: number
   feedback_count: number
+  votes: number
+  voted: boolean // người đang xem đã vote chưa
+  created_at: string
+}
+
+export type Reply = {
+  id: number
+  feedback_id: number
+  user_id: number
+  user_name: string
+  is_author: boolean // người trả lời là tác giả sản phẩm
+  content: string
   created_at: string
 }
 
 export type Feedback = {
   id: number
+  product_id: number
+  user_id: number
   user_name: string
   section: string
   rating: number
   content: string
+  status: FeedbackStatus
   created_at: string
+  replies: Reply[]
+}
+
+export type FeedbackStatus = 'new' | 'acknowledged' | 'in_progress' | 'done' | 'wont_do'
+
+// Giống web: tên tiếng Việt của từng trạng thái góp ý, theo thứ tự xử lý.
+export const STATUS_LABELS: Record<FeedbackStatus, string> = {
+  new: 'Mới',
+  acknowledged: 'Đã ghi nhận',
+  in_progress: 'Đang làm',
+  done: 'Đã sửa',
+  wont_do: 'Không làm',
+}
+
+// Số góp ý tác giả đã xử lý (mọi trạng thái khác "Mới").
+export function handledCount(list: { status: FeedbackStatus }[]) {
+  return list.filter((f) => f.status !== 'new').length
 }
 
 export type DashboardData = {
@@ -35,6 +67,36 @@ export type DashboardData = {
   total_products: number
   total_views: number
   total_feedbacks: number
+  status_counts: Record<FeedbackStatus, number>
+}
+
+export type Notification = {
+  id: number
+  type: 'feedback' | 'reply' | 'status' | 'hidden'
+  message: string
+  link: string // đường dẫn trên web, ví dụ /products/5
+  is_read: boolean
+  created_at: string
+}
+
+export type NotificationList = { items: Notification[]; unread: number }
+
+// Link thông báo là đường dẫn web "/products/5" -> lấy id 5 để mở màn sản phẩm trên app.
+export function productIdFromLink(link: string): string | null {
+  const m = /^\/products\/(\d+)$/.exec(link)
+  return m ? m[1] : null
+}
+
+// Hồ sơ công khai (không có email).
+export type Profile = {
+  id: number
+  name: string
+  bio: string
+  avatar_url: string
+  created_at: string
+  products: Product[]
+  feedback_count: number
+  fixed_feedback_count: number
 }
 
 export type AuthResponse = { token: string; user: User }

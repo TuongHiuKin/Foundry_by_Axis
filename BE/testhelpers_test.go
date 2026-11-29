@@ -30,7 +30,7 @@ func newTestServer(t *testing.T) *gin.Engine {
 	connectOnce.Do(func() { connectDB(url) })
 
 	_, err := db.Exec(context.Background(),
-		`TRUNCATE reports, feedbacks, products, users RESTART IDENTITY CASCADE`)
+		`TRUNCATE notifications, feedback_replies, votes, reports, feedbacks, products, users RESTART IDENTITY CASCADE`)
 	if err != nil {
 		t.Fatalf("không xoá được dữ liệu test: %v", err)
 	}

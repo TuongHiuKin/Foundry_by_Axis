@@ -20,6 +20,8 @@ export default function RootLayout() {
           <Stack.Screen name="login" options={{ title: 'Đăng nhập' }} />
           <Stack.Screen name="register" options={{ title: 'Đăng ký' }} />
           <Stack.Screen name="dashboard" options={{ title: 'Tài khoản' }} />
+          <Stack.Screen name="notifications" options={{ title: 'Thông báo' }} />
+          <Stack.Screen name="users/[id]" options={{ title: 'Hồ sơ' }} />
           <Stack.Screen name="products/new" options={{ title: 'Đăng sản phẩm' }} />
           <Stack.Screen name="products/[id]/index" options={{ title: 'Sản phẩm' }} />
           <Stack.Screen name="products/[id]/edit" options={{ title: 'Sửa sản phẩm' }} />

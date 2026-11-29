@@ -61,3 +61,32 @@ describe('api', () => {
     expect(res.id).toBe(7)
   })
 })
+
+describe('feedback status helpers', () => {
+  it('has a Vietnamese label for every status', async () => {
+    const { STATUS_LABELS } = await import('./api')
+    expect(STATUS_LABELS.done).toBe('Đã sửa')
+    expect(Object.keys(STATUS_LABELS)).toEqual(['new', 'acknowledged', 'in_progress', 'done', 'wont_do'])
+  })
+
+  it('counts every status except new as handled', async () => {
+    const { handledCount } = await import('./api')
+    expect(handledCount([{ status: 'new' }, { status: 'done' }, { status: 'wont_do' }, { status: 'in_progress' }])).toBe(3)
+    expect(handledCount([])).toBe(0)
+  })
+})
+
+describe('driveImageUrl', () => {
+  it('turns a Drive share link into a thumbnail link', async () => {
+    const { driveImageUrl } = await import('./api')
+    const thumb = 'https://drive.google.com/thumbnail?id=1AbC_d-9&sz=w800'
+    expect(driveImageUrl('https://drive.google.com/file/d/1AbC_d-9/view?usp=sharing')).toBe(thumb)
+    expect(driveImageUrl('https://drive.google.com/open?id=1AbC_d-9')).toBe(thumb)
+  })
+
+  it('keeps other links as they are', async () => {
+    const { driveImageUrl } = await import('./api')
+    expect(driveImageUrl(' https://i.imgur.com/a.png ')).toBe('https://i.imgur.com/a.png')
+    expect(driveImageUrl('')).toBe('')
+  })
+})

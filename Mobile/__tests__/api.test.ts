@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store'
-import { API_URL, api, post, productsPath, splitTags } from '@/lib/api'
+import { API_URL, api, handledCount, post, productIdFromLink, productsPath, splitTags } from '@/lib/api'
 import { clearToken, getToken, setToken } from '@/lib/token'
 
 const mockFetch = jest.fn()
@@ -78,5 +78,23 @@ describe('helpers', () => {
   it('splitTags drops blanks and spaces', () => {
     expect(splitTags('web, ai,,game ')).toEqual(['web', 'ai', 'game'])
     expect(splitTags('')).toEqual([])
+  })
+})
+
+describe('productIdFromLink', () => {
+  it('reads the product id from a web link', () => {
+    expect(productIdFromLink('/products/42')).toBe('42')
+  })
+
+  it('returns null for other links', () => {
+    expect(productIdFromLink('')).toBeNull()
+    expect(productIdFromLink('/products/42/edit')).toBeNull()
+    expect(productIdFromLink('https://evil.vn/products/1')).toBeNull()
+  })
+})
+
+describe('handledCount', () => {
+  it('counts every status except new', () => {
+    expect(handledCount([{ status: 'new' }, { status: 'done' }, { status: 'acknowledged' }])).toBe(2)
   })
 })

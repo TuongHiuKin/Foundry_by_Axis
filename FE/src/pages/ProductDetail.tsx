@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api, post, type Feedback, type Product } from '../api'
+import { STATUS_LABELS, api, handledCount, post, type Feedback, type Product } from '../api'
 import { useAuth } from '../auth'
+import VoteButton from './VoteButton'
+import FeedbackItem from './FeedbackItem'
 
 const SECTIONS = ['chung', 'giao diện', 'tính năng', 'hiệu năng', 'lỗi']
 
@@ -18,6 +20,7 @@ export default function ProductDetail() {
   const [rating, setRating] = useState(5)
   const [content, setContent] = useState('')
   const [msg, setMsg] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
 
   function loadFeedbacks() {
     api<Feedback[]>(`/products/${id}/feedbacks`).then(setFeedbacks)
@@ -65,10 +68,13 @@ export default function ProductDetail() {
   return (
     <div className="detail">
       <div className="detail-head">
-        {product.image_url && <img src={product.image_url} alt="" />}
+        {product.image_url && <img src={product.image_url} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />}
         <div>
-          <h1>{product.title}</h1>
-          <p className="muted">bởi {product.author_name} · 👁 {product.views} lượt xem · ★ {product.avg_rating.toFixed(1)}</p>
+          <div className="row">
+            <h1>{product.title}</h1>
+            <VoteButton productId={product.id} votes={product.votes} voted={product.voted} />
+          </div>
+          <p className="muted">bởi <Link to={`/u/${product.author_id}`}>{product.author_name}</Link> · 👁 {product.views} lượt xem · ★ {product.avg_rating.toFixed(1)}</p>
           <p className="pre">{product.description}</p>
           <div className="row">
             {product.link && <a className="btn" href={product.link} target="_blank" rel="noreferrer">Dùng thử</a>}
@@ -80,6 +86,9 @@ export default function ProductDetail() {
       </div>
 
       <h2>Góp ý ({feedbacks.length})</h2>
+      {feedbacks.length > 0 && (
+        <p className="muted">Tác giả đã xử lý {handledCount(feedbacks)}/{feedbacks.length} góp ý</p>
+      )}
       {user ? (
         <form className="box" onSubmit={sendFeedback}>
           <div className="row">
@@ -102,15 +111,23 @@ export default function ProductDetail() {
         <p className="muted"><Link to="/login">Đăng nhập</Link> để góp ý.</p>
       )}
 
-      {feedbacks.map((f) => (
-        <div key={f.id} className="box feedback">
-          <div className="row between">
-            <strong>{f.user_name}</strong>
-            <span className="muted small">{'★'.repeat(f.rating)} · {f.section}</span>
-          </div>
-          <p className="pre">{f.content}</p>
-          {user && <button className="link small" onClick={() => report({ feedback_id: f.id })}>Báo cáo góp ý này</button>}
-        </div>
+      {feedbacks.length > 0 && (
+        <label className="row small">
+          Lọc theo trạng thái
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">Tất cả</option>
+            {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      )}
+      {feedbacks.filter((f) => !statusFilter || f.status === statusFilter).map((f) => (
+        <FeedbackItem
+          key={f.id}
+          f={f}
+          productAuthorId={product.author_id}
+          onChanged={loadFeedbacks}
+          onReport={() => report({ feedback_id: f.id })}
+        />
       ))}
     </div>
   )

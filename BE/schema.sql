@@ -46,3 +46,47 @@ CREATE TABLE IF NOT EXISTS reports (
     status      TEXT NOT NULL DEFAULT 'open', -- 'open' hoặc 'resolved'
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Index giúp đếm nhanh khi giới hạn tần suất (chống spam).
+CREATE INDEX IF NOT EXISTS idx_feedbacks_user_time ON feedbacks (user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_reports_reporter_time ON reports (reporter_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_products_author_time ON products (author_id, created_at);
+
+-- Upvote: mỗi người chỉ vote 1 lần cho mỗi sản phẩm (kể cả tác giả).
+CREATE TABLE IF NOT EXISTS votes (
+    user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, product_id)
+);
+CREATE INDEX IF NOT EXISTS idx_votes_product ON votes (product_id);
+
+-- Trả lời qua lại dưới một góp ý: chỉ tác giả sản phẩm và người viết góp ý được trả lời.
+CREATE TABLE IF NOT EXISTS feedback_replies (
+    id          BIGSERIAL PRIMARY KEY,
+    feedback_id BIGINT NOT NULL REFERENCES feedbacks(id) ON DELETE CASCADE,
+    user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content     TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_replies_feedback ON feedback_replies (feedback_id, created_at);
+
+-- Trạng thái xử lý góp ý do tác giả đặt:
+-- 'new' (Mới), 'acknowledged' (Đã ghi nhận), 'in_progress' (Đang làm), 'done' (Đã sửa), 'wont_do' (Không làm).
+ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';
+
+-- Thông báo trong app (web và mobile hỏi lại định kỳ, không dùng push).
+CREATE TABLE IF NOT EXISTS notifications (
+    id         BIGSERIAL PRIMARY KEY,
+    user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type       TEXT NOT NULL,              -- 'feedback', 'reply', 'status', 'hidden'
+    message    TEXT NOT NULL,
+    link       TEXT NOT NULL DEFAULT '',   -- đường dẫn trên web, ví dụ /products/5
+    is_read    BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_read, created_at);
+
+-- Hồ sơ công khai. Ảnh đại diện là link (thường là Google Drive của chính người dùng), Foundry không lưu file.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT '';

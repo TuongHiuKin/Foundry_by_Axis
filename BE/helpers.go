@@ -21,3 +21,18 @@ func serverError(c *gin.Context, err error) {
 	c.Error(err)
 	c.JSON(500, gin.H{"error": "lỗi máy chủ"})
 }
+
+// tooMany đếm số dòng thoả câu SQL (thường là "trong khoảng thời gian gần đây").
+// Nếu đạt giới hạn thì trả 429 kèm câu báo lỗi và trả về true để handler dừng lại.
+func tooMany(c *gin.Context, limit int, msg, sql string, args ...any) bool {
+	var n int
+	if err := db.QueryRow(c, sql, args...).Scan(&n); err != nil {
+		serverError(c, err)
+		return true
+	}
+	if n >= limit {
+		c.JSON(429, gin.H{"error": msg})
+		return true
+	}
+	return false
+}

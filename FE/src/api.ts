@@ -16,16 +16,80 @@ export type Product = {
   hidden: boolean
   avg_rating: number
   feedback_count: number
+  votes: number
+  voted: boolean // người đang xem đã vote chưa
+  created_at: string
+}
+
+export type Reply = {
+  id: number
+  feedback_id: number
+  user_id: number
+  user_name: string
+  is_author: boolean // người trả lời là tác giả sản phẩm
+  content: string
   created_at: string
 }
 
 export type Feedback = {
   id: number
+  product_id: number
+  user_id: number
   user_name: string
   section: string
   rating: number
   content: string
+  status: FeedbackStatus
   created_at: string
+  replies: Reply[]
+}
+
+export type FeedbackStatus = 'new' | 'acknowledged' | 'in_progress' | 'done' | 'wont_do'
+
+// Tên tiếng Việt của từng trạng thái góp ý, theo đúng thứ tự xử lý.
+export const STATUS_LABELS: Record<FeedbackStatus, string> = {
+  new: 'Mới',
+  acknowledged: 'Đã ghi nhận',
+  in_progress: 'Đang làm',
+  done: 'Đã sửa',
+  wont_do: 'Không làm',
+}
+
+// Số góp ý tác giả đã xử lý (mọi trạng thái khác "Mới").
+export function handledCount(list: { status: FeedbackStatus }[]) {
+  return list.filter((f) => f.status !== 'new').length
+}
+
+export type Notification = {
+  id: number
+  type: 'feedback' | 'reply' | 'status' | 'hidden'
+  message: string
+  link: string // đường dẫn trên web, ví dụ /products/5
+  is_read: boolean
+  created_at: string
+}
+
+export type NotificationList = { items: Notification[]; unread: number }
+
+// Hồ sơ công khai (không có email).
+export type Profile = {
+  id: number
+  name: string
+  bio: string
+  avatar_url: string
+  created_at: string
+  products: Product[]
+  feedback_count: number
+  fixed_feedback_count: number
+}
+
+// Giống BE (normalizeImageURL): đổi link chia sẻ Google Drive sang link ảnh xem được, để xem trước trên form.
+export function driveImageUrl(link: string) {
+  const raw = link.trim()
+  if (!raw.startsWith('https://drive.google.com/')) return raw
+  const url = new URL(raw)
+  const id = /^\/file\/d\/([\w-]+)/.exec(url.pathname)?.[1] ?? url.searchParams.get('id')
+  return id && /^[\w-]+$/.test(id) ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : raw
 }
 
 export function getToken() {

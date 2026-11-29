@@ -11,6 +11,7 @@ export default function Home() {
   const [products, setProducts] = useState<Product[]>([])
   const [q, setQ] = useState('')
   const [tag, setTag] = useState('')
+  const [sort, setSort] = useState('new')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -18,13 +19,13 @@ export default function Home() {
     // Đợi người dùng gõ xong 300ms rồi mới tìm, đỡ gọi API liên tục.
     const timer = setTimeout(() => {
       setLoading(true)
-      api<Product[]>(`/products?q=${encodeURIComponent(q)}&tag=${encodeURIComponent(tag)}`)
+      api<Product[]>(`/products?q=${encodeURIComponent(q)}&tag=${encodeURIComponent(tag)}&sort=${sort}`)
         .then(setProducts)
         .catch((e) => setError(e.message))
         .finally(() => setLoading(false))
     }, 300)
     return () => clearTimeout(timer)
-  }, [q, tag])
+  }, [q, tag, sort])
 
   return (
     <>
@@ -37,7 +38,13 @@ export default function Home() {
       </section>
 
       <div className="toolbar">
-        <input placeholder="Tìm sản phẩm..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="row">
+          <input placeholder="Tìm sản phẩm..." value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1 }} />
+          <select aria-label="Sắp xếp" value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="new">Mới nhất</option>
+            <option value="top">Nhiều vote</option>
+          </select>
+        </div>
         <div className="tags">
           <button className={tag === '' ? 'tag active' : 'tag'} onClick={() => setTag('')}>Tất cả</button>
           {TAGS.map((t) => (

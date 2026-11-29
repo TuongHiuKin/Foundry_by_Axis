@@ -15,9 +15,9 @@ export const emptyProduct: ProductInput = { title: '', description: '', link: ''
 // Kiểm tra trước khi gửi, trả về câu lỗi tiếng Việt hoặc '' nếu hợp lệ.
 export function validateProduct(p: ProductInput) {
   if (!p.title.trim()) return 'Tên sản phẩm là bắt buộc'
-  for (const url of [p.link, p.image_url]) {
-    if (url.trim() && !/^https?:\/\//i.test(url.trim())) return 'Link phải bắt đầu bằng http:// hoặc https://'
-  }
+  if (p.link.trim() && !/^https?:\/\//i.test(p.link.trim())) return 'Link phải bắt đầu bằng http:// hoặc https://'
+  // Giống server: link ảnh phải là https (ví dụ link chia sẻ Google Drive).
+  if (p.image_url.trim() && !/^https:\/\//i.test(p.image_url.trim())) return 'Link ảnh phải bắt đầu bằng https://'
   return ''
 }
 
@@ -67,7 +67,10 @@ export default function ProductForm({ initial, submitLabel, onSubmit }: Props) {
         <Field label="Tên sản phẩm" value={form.title} onChangeText={set('title')} placeholder="Ví dụ: Ứng dụng học từ vựng" />
         <Field label="Mô tả" value={form.description} onChangeText={set('description')} multiline placeholder="Sản phẩm làm gì, muốn được góp ý phần nào?" />
         <Field label="Link dùng thử" value={form.link} onChangeText={set('link')} autoCapitalize="none" keyboardType="url" placeholder="https://..." />
-        <Field label="Link ảnh" value={form.image_url} onChangeText={set('image_url')} autoCapitalize="none" keyboardType="url" placeholder="https://.../anh.png" />
+        <Field label="Link ảnh" value={form.image_url} onChangeText={set('image_url')} autoCapitalize="none" keyboardType="url" placeholder="https://drive.google.com/file/d/..." />
+        <Text style={[styles.muted, styles.small, { textAlign: 'left' }]}>
+          Tải ảnh lên Google Drive của bạn, bật chia sẻ “Bất kỳ ai có đường liên kết”, rồi dán link vào đây.
+        </Text>
         <Field label="Tag (ngăn bằng dấu phẩy)" value={form.tags} onChangeText={set('tags')} autoCapitalize="none" placeholder="web,ai" />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button title={submitLabel} onPress={submit} loading={sending} />
