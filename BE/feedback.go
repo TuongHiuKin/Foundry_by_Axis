@@ -77,6 +77,11 @@ func createFeedback(c *gin.Context) {
 		c.JSON(429, gin.H{"error": "Bạn vừa góp ý rồi, đợi 1 phút nhé"})
 		return
 	}
+	if tooMany(c, 20, "Bạn đã góp ý quá nhiều trong 1 giờ, nghỉ một chút nhé",
+		`SELECT COUNT(*) FROM feedbacks WHERE user_id = $1 AND created_at > now() - interval '1 hour'`,
+		currentUserID(c)) {
+		return
+	}
 
 	_, err := db.Exec(c,
 		`INSERT INTO feedbacks (product_id, user_id, section, rating, content)

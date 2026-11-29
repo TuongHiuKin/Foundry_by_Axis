@@ -109,6 +109,11 @@ func createProduct(c *gin.Context) {
 		c.JSON(400, gin.H{"error": "Tên sản phẩm là bắt buộc"})
 		return
 	}
+	if tooMany(c, 5, "Mỗi ngày chỉ được đăng tối đa 5 sản phẩm",
+		`SELECT COUNT(*) FROM products WHERE author_id = $1 AND created_at > now() - interval '1 day'`,
+		currentUserID(c)) {
+		return
+	}
 	var id int64
 	err := db.QueryRow(c,
 		`INSERT INTO products (author_id, title, description, link, image_url, tags)

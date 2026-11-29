@@ -46,3 +46,8 @@ CREATE TABLE IF NOT EXISTS reports (
     status      TEXT NOT NULL DEFAULT 'open', -- 'open' hoặc 'resolved'
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Index giúp đếm nhanh khi giới hạn tần suất (chống spam).
+CREATE INDEX IF NOT EXISTS idx_feedbacks_user_time ON feedbacks (user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_reports_reporter_time ON reports (reporter_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_products_author_time ON products (author_id, created_at);

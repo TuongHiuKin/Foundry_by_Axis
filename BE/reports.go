@@ -19,6 +19,22 @@ func createReport(c *gin.Context) {
 		c.JSON(400, gin.H{"error": "Cần lý do và sản phẩm hoặc góp ý bị báo cáo"})
 		return
 	}
+	if tooMany(c, 5, "Bạn đã gửi quá nhiều báo cáo trong 1 giờ, thử lại sau nhé",
+		`SELECT COUNT(*) FROM reports WHERE reporter_id = $1 AND created_at > now() - interval '1 hour'`,
+		currentUserID(c)) {
+		return
+	}
+	// Không cho báo cáo trùng: cùng người, cùng đối tượng, báo cáo cũ còn đang chờ xử lý.
+	var dup int
+	db.QueryRow(c,
+		`SELECT COUNT(*) FROM reports
+		 WHERE reporter_id = $1 AND status = 'open'
+		   AND product_id IS NOT DISTINCT FROM $2 AND feedback_id IS NOT DISTINCT FROM $3`,
+		currentUserID(c), in.ProductID, in.FeedbackID).Scan(&dup)
+	if dup > 0 {
+		c.JSON(409, gin.H{"error": "Bạn đã báo cáo nội dung này, admin đang xử lý"})
+		return
+	}
 	_, err := db.Exec(c,
 		`INSERT INTO reports (reporter_id, product_id, feedback_id, reason) VALUES ($1, $2, $3, $4)`,
 		currentUserID(c), in.ProductID, in.FeedbackID, in.Reason)
