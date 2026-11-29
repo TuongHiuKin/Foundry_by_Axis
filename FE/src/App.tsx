@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useAuth } from './auth'
 import Home from './pages/Home'
@@ -10,30 +10,43 @@ import Admin from './pages/Admin'
 import Notifications, { NotificationBell } from './pages/Notifications'
 import Profile from './pages/Profile'
 
+const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link active' : 'nav-link')
+
 export default function App() {
   const { user, logout } = useAuth()
 
   return (
     <>
       <header className="nav">
-        <Link to="/" className="logo">Foundry</Link>
-        <nav>
-          <Link to="/">Khám phá</Link>
-          {user && <Link to="/dashboard">Dashboard</Link>}
-          {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
-          {user && <NotificationBell />}
-          {user ? (
-            <>
-              <Link to={`/u/${user.id}`} className="muted">Chào, {user.name}</Link>
-              <button className="btn-ghost" onClick={logout}>Đăng xuất</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Đăng nhập</Link>
-              <Link to="/register" className="btn">Đăng ký</Link>
-            </>
-          )}
-        </nav>
+        <div className="nav-in">
+          <Link to="/" className="brand" aria-label="Foundry, về trang Khám phá">
+            <span className="brand-mark" aria-hidden="true" />
+            Foundry
+          </Link>
+          <nav className="nav-links" aria-label="Điều hướng chính">
+            <NavLink to="/" end className={navClass}>Khám phá</NavLink>
+            {user && <NavLink to="/dashboard" className={navClass}>Dashboard</NavLink>}
+            {user?.role === 'admin' && <NavLink to="/admin" className={navClass}>Admin</NavLink>}
+          </nav>
+          <div className="nav-right">
+            {user ? (
+              <>
+                <Link to="/products/new" className="btn hide-sm">+ Đăng sản phẩm</Link>
+                <NotificationBell />
+                <Link to={`/u/${user.id}`} className="user-pill">
+                  <span className="initial" aria-hidden="true">{user.name[0]}</span>
+                  <span className="hide-sm">Chào, {user.name}</span>
+                </Link>
+                <button className="btn-ghost" onClick={logout}>Đăng xuất</button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="nav-link">Đăng nhập</Link>
+                <Link to="/register" className="btn">Đăng ký</Link>
+              </>
+            )}
+          </div>
+        </div>
       </header>
 
       <main className="container">
@@ -52,7 +65,7 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="footer muted">Foundry · Dự án EXE2</footer>
+      <footer className="footer">Foundry · Dự án EXE2</footer>
     </>
   )
 }

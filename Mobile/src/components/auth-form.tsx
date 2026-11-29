@@ -57,7 +57,7 @@ export default function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         <Button title={isRegister ? 'Đăng ký' : 'Đăng nhập'} onPress={submit} loading={sending} />
         <Text style={styles.muted}>
           {isRegister ? 'Đã có tài khoản? ' : 'Chưa có tài khoản? '}
-          <Link replace href={isRegister ? '/login' : '/register'} style={{ color: '#ff6a3d', fontWeight: '700' }}>
+          <Link replace href={isRegister ? '/login' : '/register'} style={{ color: '#315CF5', fontWeight: '700' }}>
             {isRegister ? 'Đăng nhập' : 'Đăng ký'}
           </Link>
         </Text>
