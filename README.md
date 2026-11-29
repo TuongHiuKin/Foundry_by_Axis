@@ -1,88 +1,28 @@
-# Foundry – EXE2
+# Foundry
 
-Nền tảng để tác giả đăng sản phẩm, cộng đồng dùng thử và góp ý.
+## Foundry là gì?
 
-- **Backend:** Go + Gin, PostgreSQL (thư mục `BE/`)
-- **Web:** React + Vite + TypeScript (thư mục `FE/`)
-- **Mobile:** React Native + Expo (thư mục `Mobile/`, làm sau)
-- Khi deploy, server Go trả cả API (`/api/...`) lẫn trang web React, nên chỉ cần **một** service.
+Foundry là nền tảng để người làm sản phẩm (đặc biệt là sinh viên) đăng sản phẩm của mình lên, cho cộng đồng dùng thử và nhận góp ý thật từ người dùng. Foundry có bản web và ứng dụng di động.
 
-## Cấu trúc
+## Foundry đang làm gì?
 
-```
-BE/
-  main.go        khởi động server, khai báo toàn bộ API
-  db.go          kết nối PostgreSQL, tự tạo bảng từ schema.sql
-  schema.sql     cấu trúc các bảng
-  auth.go        đăng ký, đăng nhập, JWT, middleware kiểm tra đăng nhập/admin
-  products.go    sản phẩm + dashboard tác giả
-  feedback.go    góp ý (có chống spam 1 phút/lần)
-  reports.go     báo cáo vi phạm
-  admin.go       API cho trang admin
-  static.go      trả file web React
-FE/src/
-  api.ts         hàm gọi API dùng chung
-  auth.ts        useAuth(): ai đang đăng nhập
-  AuthProvider.tsx lưu trạng thái đăng nhập
-  App.tsx        menu + định tuyến các trang
-  pages/         các trang: Home, ProductDetail, Login/Register, ProductForm, Dashboard, Admin
-Dockerfile       build web + Go thành một image để deploy
-render.yaml      cấu hình deploy trên Render
-Mobile/          app Expo (chưa làm)
-.agents/         skill (portable + foundry-*) và routing cho agent
-.claude/skills/  bản sao skill cho Claude Code
-AGENTS.md        hướng dẫn chung cho mọi agent (CLAUDE.md import file này)
-docs/            tài liệu: product, architecture, adr, api, testing
-```
+- **Đăng và giới thiệu sản phẩm:** tác giả đăng sản phẩm kèm mô tả, đường dẫn, hình ảnh và thẻ phân loại.
+- **Khám phá sản phẩm:** mọi người tìm kiếm, lọc theo thẻ và bình chọn cho sản phẩm mình thích.
+- **Góp ý theo từng phần:** người dùng chấm điểm và góp ý riêng cho giao diện, tính năng, hiệu năng hay lỗi; tác giả trả lời và đánh dấu trạng thái xử lý từng góp ý.
+- **Theo dõi kết quả:** tác giả có trang tổng quan để xem lượt xem, lượt bình chọn và góp ý, đồng thời nhận thông báo khi có phản hồi mới.
+- **Giữ cộng đồng lành mạnh:** người dùng báo cáo nội dung vi phạm, quản trị viên kiểm duyệt.
 
-## Chạy trên máy
+## Mục tiêu
 
-Cần cài: Go, Node.js 22, Docker Desktop.
+- Giúp tác giả nhận được góp ý cụ thể, có cấu trúc để cải thiện sản phẩm nhanh hơn.
+- Tạo một nơi tập trung để sản phẩm mới được nhìn thấy và được dùng thử.
+- Xây dựng cộng đồng trao đổi tích cực giữa người làm sản phẩm và người dùng.
 
-```bash
-# 1. Bật PostgreSQL
-docker compose up -d
+## Phục vụ ai?
 
-# 2. Chạy backend (cửa sổ terminal 1)
-cd BE
-cp .env.example .env      # sửa ADMIN_EMAIL thành email của bạn
-# Windows PowerShell: đặt biến môi trường bằng $env:DATABASE_URL="..." v.v. hoặc dùng Git Bash:
-export $(cat .env | xargs)
-go run .
+- **Tác giả sản phẩm:** sinh viên, nhóm làm đồ án, người làm dự án cá nhân hoặc startup giai đoạn đầu cần người dùng thử.
+- **Cộng đồng người dùng:** những ai thích khám phá sản phẩm mới và muốn góp ý giúp sản phẩm tốt hơn.
 
-# 3. Chạy web (cửa sổ terminal 2)
-cd FE
-npm install
-npm run dev               # mở http://localhost:5173
-```
+## Vì sao Foundry ra đời?
 
-Đăng ký bằng email trùng `ADMIN_EMAIL` thì tài khoản đó là admin.
-
-## API chính
-
-| Method | Đường dẫn | Cần đăng nhập |
-|---|---|---|
-| POST | /api/auth/register, /api/auth/login | |
-| GET | /api/auth/me | ✔ |
-| GET | /api/products?q=&tag=&sort=top , /api/products/:id | |
-| POST/PUT/DELETE | /api/products, /api/products/:id | ✔ (tác giả hoặc admin) |
-| POST | /api/products/:id/vote (bật/tắt vote) | ✔ |
-| GET/POST | /api/products/:id/feedbacks?status= | POST ✔ |
-| POST | /api/feedbacks/:id/replies | ✔ (tác giả sản phẩm hoặc người viết góp ý) |
-| PUT | /api/feedbacks/:id/status | ✔ (tác giả sản phẩm hoặc admin) |
-| GET | /api/notifications | ✔ |
-| POST | /api/notifications/:id/read, /api/notifications/read-all | ✔ |
-| GET | /api/users/:id (hồ sơ công khai) | |
-| PUT | /api/me/profile | ✔ |
-| POST | /api/reports | ✔ |
-| GET | /api/me/dashboard | ✔ |
-| GET/POST | /api/admin/... | ✔ admin |
-
-## Deploy miễn phí (Neon + Render)
-
-1. **Neon** (database): đăng nhập https://neon.tech bằng GitHub → tạo project, region **Singapore** → copy *Connection string*.
-2. **Render** (server + web): đăng nhập https://render.com bằng GitHub → **New → Blueprint** → chọn repo này → dán `DATABASE_URL` (chuỗi Neon) và `ADMIN_EMAIL` → **Apply**.
-3. Đợi build xong (~5 phút), mở link `https://foundry-xxxx.onrender.com`.
-
-Mỗi lần `git push` lên nhánh `main`, Render tự deploy lại.
-Gói free của Render ngủ sau 15 phút không có truy cập; lần mở đầu tiên mất 30–50 giây.
+Nhiều sản phẩm do sinh viên và người mới làm ra chỉ dừng ở bài nộp hoặc vài lời khen từ bạn bè, vì tác giả không biết tìm người dùng thử ở đâu và góp ý nhận được thường chung chung, rải rác ở nhiều nơi. Foundry ra đời để gom người làm sản phẩm và người dùng thử về một chỗ, biến góp ý thành thông tin rõ ràng theo từng phần để tác giả biết chính xác cần sửa gì.
