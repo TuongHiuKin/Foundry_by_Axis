@@ -70,6 +70,23 @@ export type DashboardData = {
   status_counts: Record<FeedbackStatus, number>
 }
 
+export type Notification = {
+  id: number
+  type: 'feedback' | 'reply' | 'status' | 'hidden'
+  message: string
+  link: string // đường dẫn trên web, ví dụ /products/5
+  is_read: boolean
+  created_at: string
+}
+
+export type NotificationList = { items: Notification[]; unread: number }
+
+// Link thông báo là đường dẫn web "/products/5" -> lấy id 5 để mở màn sản phẩm trên app.
+export function productIdFromLink(link: string): string | null {
+  const m = /^\/products\/(\d+)$/.exec(link)
+  return m ? m[1] : null
+}
+
 export type AuthResponse = { token: string; user: User }
 
 // Giống web: tag gợi ý ở trang chủ và các mục góp ý.

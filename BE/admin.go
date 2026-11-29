@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -52,9 +54,22 @@ func adminSetHidden(hidden bool) gin.HandlerFunc {
 		if !ok {
 			return
 		}
+		var authorID int64
+		var title string
+		var wasHidden bool
+		err := db.QueryRow(c, `SELECT author_id, title, hidden FROM products WHERE id = $1`, id).
+			Scan(&authorID, &title, &wasHidden)
+		if err != nil {
+			c.JSON(404, gin.H{"error": "Không tìm thấy sản phẩm"})
+			return
+		}
 		if _, err := db.Exec(c, `UPDATE products SET hidden = $1 WHERE id = $2`, hidden, id); err != nil {
 			serverError(c, err)
 			return
+		}
+		if hidden && !wasHidden {
+			notify(c, authorID, "hidden",
+				fmt.Sprintf("Sản phẩm %s đã bị admin ẩn do vi phạm", title), productLink(id))
 		}
 		c.JSON(200, gin.H{"ok": true})
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
@@ -154,6 +155,14 @@ func createFeedback(c *gin.Context) {
 		c.JSON(400, gin.H{"error": "Không gửi được góp ý (sản phẩm có thể không tồn tại)"})
 		return
 	}
+
+	// Báo cho tác giả biết có góp ý mới.
+	var authorID int64
+	var title string
+	db.QueryRow(c, `SELECT author_id, title FROM products WHERE id = $1`, id).Scan(&authorID, &title)
+	notify(c, authorID, "feedback",
+		fmt.Sprintf("%s đã góp ý cho sản phẩm %s", userName(c, currentUserID(c)), title), productLink(id))
+
 	c.JSON(201, gin.H{"ok": true})
 }
 
@@ -175,10 +184,11 @@ func createReply(c *gin.Context) {
 		return
 	}
 
-	var feedbackUserID, authorID int64
+	var feedbackUserID, authorID, productID int64
+	var title string
 	err := db.QueryRow(c,
-		`SELECT f.user_id, p.author_id FROM feedbacks f JOIN products p ON p.id = f.product_id
-		 WHERE f.id = $1`, id).Scan(&feedbackUserID, &authorID)
+		`SELECT f.user_id, p.author_id, p.id, p.title FROM feedbacks f JOIN products p ON p.id = f.product_id
+		 WHERE f.id = $1`, id).Scan(&feedbackUserID, &authorID, &productID, &title)
 	if err != nil {
 		c.JSON(404, gin.H{"error": "Không tìm thấy góp ý"})
 		return
@@ -201,6 +211,15 @@ func createReply(c *gin.Context) {
 		serverError(c, err)
 		return
 	}
+
+	// Báo cho người còn lại trong cuộc hội thoại.
+	other := authorID
+	if userID == authorID {
+		other = feedbackUserID
+	}
+	notify(c, other, "reply",
+		fmt.Sprintf("%s đã trả lời góp ý trên sản phẩm %s", userName(c, userID), title), productLink(productID))
+
 	c.JSON(201, gin.H{"id": replyID})
 }
 
@@ -221,10 +240,12 @@ func updateFeedbackStatus(c *gin.Context) {
 		return
 	}
 
-	var authorID int64
+	var authorID, feedbackUserID, productID int64
+	var title, oldStatus string
 	err := db.QueryRow(c,
-		`SELECT p.author_id FROM feedbacks f JOIN products p ON p.id = f.product_id WHERE f.id = $1`,
-		id).Scan(&authorID)
+		`SELECT p.author_id, f.user_id, p.id, p.title, f.status
+		 FROM feedbacks f JOIN products p ON p.id = f.product_id WHERE f.id = $1`,
+		id).Scan(&authorID, &feedbackUserID, &productID, &title, &oldStatus)
 	if err != nil {
 		c.JSON(404, gin.H{"error": "Không tìm thấy góp ý"})
 		return
@@ -237,6 +258,11 @@ func updateFeedbackStatus(c *gin.Context) {
 	if _, err := db.Exec(c, `UPDATE feedbacks SET status = $1 WHERE id = $2`, in.Status, id); err != nil {
 		serverError(c, err)
 		return
+	}
+	if in.Status != oldStatus {
+		notify(c, feedbackUserID, "status",
+			fmt.Sprintf("Góp ý của bạn trên sản phẩm %s được chuyển sang: %s", title, statusLabels[in.Status]),
+			productLink(productID))
 	}
 	c.JSON(200, gin.H{"ok": true, "status": in.Status})
 }

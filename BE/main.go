@@ -65,6 +65,11 @@ func setupRoutes(r *gin.Engine) {
 	// Báo cáo vi phạm
 	api.POST("/reports", requireLogin, createReport)
 
+	// Thông báo trong app
+	api.GET("/notifications", requireLogin, listNotifications)
+	api.POST("/notifications/read-all", requireLogin, readAllNotifications)
+	api.POST("/notifications/:id/read", requireLogin, readNotification)
+
 	// Dashboard của tác giả
 	api.GET("/me/dashboard", requireLogin, authorDashboard)
 

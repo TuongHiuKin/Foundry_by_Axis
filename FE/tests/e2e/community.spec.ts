@@ -64,3 +64,32 @@ test('author marks a feedback as fixed', async ({ browser }) => {
   await authorPage.close()
   await testerPage.close()
 })
+
+test('tester gets a notification when the author replies', async ({ browser }) => {
+  const title = `Notify target ${Date.now()}`
+  const authorPage = await browser.newPage()
+  await register(authorPage, 'Tac gia', uniqueEmail('author'))
+  await createProduct(authorPage, title, 'Can gop y')
+  const productUrl = authorPage.url()
+
+  const testerPage = await browser.newPage()
+  await register(testerPage, 'Nguoi thu', uniqueEmail('tester'))
+  await testerPage.goto(productUrl)
+  await testerPage.getByPlaceholder('Bạn thấy sản phẩm thế nào?').fill('Thieu nut quay lai')
+  await testerPage.getByRole('button', { name: 'Gửi góp ý' }).click()
+  await expect(testerPage.getByText('Thieu nut quay lai')).toBeVisible()
+
+  await authorPage.reload()
+  await expect(authorPage.getByRole('link', { name: 'Thông báo (1 chưa đọc)' })).toBeVisible()
+  await authorPage.getByLabel('Trả lời góp ý của Nguoi thu').fill('Da them nut')
+  await authorPage.getByRole('button', { name: 'Trả lời' }).click()
+  await expect(authorPage.getByText('Da them nut')).toBeVisible()
+
+  await testerPage.goto('/notifications')
+  await expect(testerPage.getByText(`Tac gia đã trả lời góp ý trên sản phẩm ${title}`)).toBeVisible()
+  await testerPage.getByText(`Tac gia đã trả lời góp ý trên sản phẩm ${title}`).click()
+  await expect(testerPage.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  await expect(testerPage.getByRole('link', { name: 'Thông báo (0 chưa đọc)' })).toBeVisible()
+  await authorPage.close()
+  await testerPage.close()
+})

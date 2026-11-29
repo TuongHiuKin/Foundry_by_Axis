@@ -7,6 +7,7 @@ import { Login, Register } from './pages/AuthPages'
 import ProductForm from './pages/ProductForm'
 import Dashboard from './pages/Dashboard'
 import Admin from './pages/Admin'
+import Notifications, { NotificationBell } from './pages/Notifications'
 
 export default function App() {
   const { user, logout } = useAuth()
@@ -19,6 +20,7 @@ export default function App() {
           <Link to="/">Khám phá</Link>
           {user && <Link to="/dashboard">Dashboard</Link>}
           {user?.role === 'admin' && <Link to="/admin">Admin</Link>}
+          {user && <NotificationBell />}
           {user ? (
             <>
               <span className="muted">Chào, {user.name}</span>
@@ -42,6 +44,7 @@ export default function App() {
           <Route path="/products/new" element={<NeedLogin><ProductForm /></NeedLogin>} />
           <Route path="/products/:id/edit" element={<NeedLogin><ProductForm /></NeedLogin>} />
           <Route path="/dashboard" element={<NeedLogin><Dashboard /></NeedLogin>} />
+          <Route path="/notifications" element={<NeedLogin><Notifications /></NeedLogin>} />
           <Route path="/admin" element={<NeedLogin admin><Admin /></NeedLogin>} />
           <Route path="*" element={<p>Không tìm thấy trang.</p>} />
         </Routes>

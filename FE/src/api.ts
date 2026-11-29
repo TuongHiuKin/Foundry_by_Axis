@@ -60,6 +60,17 @@ export function handledCount(list: { status: FeedbackStatus }[]) {
   return list.filter((f) => f.status !== 'new').length
 }
 
+export type Notification = {
+  id: number
+  type: 'feedback' | 'reply' | 'status' | 'hidden'
+  message: string
+  link: string // đường dẫn trên web, ví dụ /products/5
+  is_read: boolean
+  created_at: string
+}
+
+export type NotificationList = { items: Notification[]; unread: number }
+
 export function getToken() {
   return localStorage.getItem('token')
 }

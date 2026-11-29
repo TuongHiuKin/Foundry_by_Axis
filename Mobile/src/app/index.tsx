@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native'
-import { Stack, router } from 'expo-router'
+import { Stack, router, useFocusEffect } from 'expo-router'
 import ProductCard from '@/components/product-card'
 import { Chip, Empty, ErrorView, Loading, colors, styles } from '@/components/ui'
-import { TAGS, productsPath, type Product } from '@/lib/api'
+import { TAGS, productsPath, type NotificationList, type Product } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useApi } from '@/lib/use-api'
 
@@ -13,6 +13,16 @@ export default function Home() {
   const [tag, setTag] = useState('')
   const [path, setPath] = useState(productsPath('', ''))
   const { data, error, loading, reload } = useApi<Product[]>(path)
+  const notifications = useApi<NotificationList>(user ? '/notifications' : null)
+  const unread = notifications.data?.unread ?? 0
+
+  // Quay lại màn chính thì cập nhật số thông báo chưa đọc.
+  const reloadNotifications = notifications.reload
+  useFocusEffect(
+    useCallback(() => {
+      reloadNotifications()
+    }, [reloadNotifications]),
+  )
 
   // Đợi người dùng gõ xong 400ms rồi mới tìm, đỡ gọi API liên tục.
   useEffect(() => {
@@ -25,13 +35,25 @@ export default function Home() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push(user ? '/dashboard' : '/login')}
-              hitSlop={10}
-            >
-              <Text style={{ color: colors.primary, fontWeight: '700' }}>{user ? 'Tài khoản' : 'Đăng nhập'}</Text>
-            </Pressable>
+            <View style={[styles.row, { gap: 16 }]}>
+              {user && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Thông báo (${unread} chưa đọc)`}
+                  onPress={() => router.push('/notifications')}
+                  hitSlop={10}
+                >
+                  <Text style={{ color: colors.primary, fontWeight: '700' }}>🔔 {unread}</Text>
+                </Pressable>
+              )}
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push(user ? '/dashboard' : '/login')}
+                hitSlop={10}
+              >
+                <Text style={{ color: colors.primary, fontWeight: '700' }}>{user ? 'Tài khoản' : 'Đăng nhập'}</Text>
+              </Pressable>
+            </View>
           ),
         }}
       />

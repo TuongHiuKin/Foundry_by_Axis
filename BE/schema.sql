@@ -74,3 +74,15 @@ CREATE INDEX IF NOT EXISTS idx_feedback_replies_feedback ON feedback_replies (fe
 -- Trạng thái xử lý góp ý do tác giả đặt:
 -- 'new' (Mới), 'acknowledged' (Đã ghi nhận), 'in_progress' (Đang làm), 'done' (Đã sửa), 'wont_do' (Không làm).
 ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';
+
+-- Thông báo trong app (web và mobile hỏi lại định kỳ, không dùng push).
+CREATE TABLE IF NOT EXISTS notifications (
+    id         BIGSERIAL PRIMARY KEY,
+    user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type       TEXT NOT NULL,              -- 'feedback', 'reply', 'status', 'hidden'
+    message    TEXT NOT NULL,
+    link       TEXT NOT NULL DEFAULT '',   -- đường dẫn trên web, ví dụ /products/5
+    is_read    BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_read, created_at);
