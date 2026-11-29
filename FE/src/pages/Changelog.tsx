@@ -51,8 +51,8 @@ export default function Changelog({ productId, isOwner, feedbacks, onChanged }: 
       {isOwner && !open && <button className="btn-ghost" onClick={() => setOpen(true)}>+ Đăng phiên bản mới</button>}
       {isOwner && open && (
         <form className="box" onSubmit={submit}>
-          <input required maxLength={20} placeholder="Tên phiên bản, ví dụ v1.1" value={version} onChange={(e) => setVersion(e.target.value)} />
-          <textarea maxLength={2000} placeholder="Bản này thay đổi gì?" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <input aria-label="Tên phiên bản" required maxLength={20} placeholder="Tên phiên bản, ví dụ v1.1" value={version} onChange={(e) => setVersion(e.target.value)} />
+          <textarea aria-label="Ghi chú phiên bản" maxLength={2000} placeholder="Bản này thay đổi gì?" value={notes} onChange={(e) => setNotes(e.target.value)} />
           {pending.length > 0 && (
             <fieldset className="pick">
               <legend className="small muted">Góp ý đã sửa trong bản này</legend>

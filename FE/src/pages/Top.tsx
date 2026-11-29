@@ -35,6 +35,7 @@ export default function Top() {
         </div>
       </div>
       {error && <p className="error">{error}</p>}
+      {!error && ((tab === 'products' && !board) || (tab === 'contributors' && !people)) && <p className="muted">Đang tải...</p>}
 
       {tab === 'products' && board && (
         <section className="board">

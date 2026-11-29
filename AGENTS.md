@@ -29,6 +29,7 @@ BE/            Go server: /api/* JSON + serves built FE from ./web
   schema.sql   idempotent DDL — hot file
   auth.go products.go feedback.go reports.go admin.go helpers.go static.go
   votes.go notifications.go users.go images.go
+  versions.go (changelog) leaderboard.go reputation.go (points, badges) missions.go
 FE/src/        api.ts (types + fetch helper), auth.ts, AuthProvider.tsx, App.tsx (routes — hot file), pages/, index.css
 Mobile/        Expo app: src/app/ (routes), src/lib/ (api.ts, auth.tsx, token.ts), src/components/, __tests__/, eas.json
 docs/          product, architecture, adr, api, testing
@@ -81,7 +82,7 @@ Env vars for BE: `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` (registering with t
 - LOCAL_DIR = <main repo>/.local, resolved via `git rev-parse --path-format=absolute --git-common-dir` (works from worktrees). Playwright results, report and screenshots go there.
 
 ## Screens (FE routes)
-`/` home + search/tag filter + sort by votes · `/products/:id` detail + vote + feedback (replies, status) + report · `/login` · `/register` · `/products/new` · `/products/:id/edit` · `/dashboard` (login, profile form) · `/notifications` (login) · `/u/:id` public profile · `/admin` (admin)
+`/` home + search/tag filter + sort by votes (new authors appear after giving 3 feedbacks; search always finds) · `/products/:id` detail + vote + feedback (replies, status, writer badges) + trial missions + changelog + report · `/top` weekly product leaderboard + top contributors · `/login` · `/register` · `/products/new` · `/products/:id/edit` · `/dashboard` (login, profile form, feedback-for-feedback progress) · `/notifications` (login) · `/u/:id` public profile (points, badges) · `/admin` (admin)
 
 ## Conventions
 1. Keep code simple and readable: the owner is learning Go. No ORM, no repository/service layers, no DI, no new frameworks without approval.
