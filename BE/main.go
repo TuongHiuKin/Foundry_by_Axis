@@ -49,8 +49,9 @@ func setupRoutes(r *gin.Engine) {
 	api.GET("/auth/me", requireLogin, me)
 
 	// Sản phẩm: ai cũng xem được, phải đăng nhập mới đăng/sửa/xoá
-	api.GET("/products", listProducts)
-	api.GET("/products/:id", getProduct)
+	api.GET("/products", optionalLogin, listProducts)
+	api.GET("/products/:id", optionalLogin, getProduct)
+	api.POST("/products/:id/vote", requireLogin, toggleVote)
 	api.POST("/products", requireLogin, createProduct)
 	api.PUT("/products/:id", requireLogin, updateProduct)
 	api.DELETE("/products/:id", requireLogin, deleteProduct)

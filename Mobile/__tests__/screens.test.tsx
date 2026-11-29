@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import AuthForm from '@/components/auth-form'
 import FeedbackForm from '@/components/feedback-form'
 import ProductCard from '@/components/product-card'
+import VoteButton from '@/components/vote-button'
 import { AuthContext, type AuthState } from '@/lib/auth'
 import type { Product } from '@/lib/api'
 
@@ -37,6 +38,8 @@ const product: Product = {
   hidden: false,
   avg_rating: 4.5,
   feedback_count: 3,
+  votes: 2,
+  voted: false,
   created_at: '2026-11-01T00:00:00Z',
 }
 
@@ -125,5 +128,25 @@ describe('FeedbackForm', () => {
     await fireEvent.changeText(screen.getByLabelText('Nội dung góp ý'), 'Góp ý thêm lần nữa')
     await fireEvent.press(screen.getByRole('button', { name: 'Gửi góp ý' }))
     expect(await screen.findByText('Bạn vừa góp ý rồi, đợi 1 phút nhé')).toBeTruthy()
+  })
+})
+
+describe('VoteButton', () => {
+  it('sends a vote and shows the new count', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, { voted: true, votes: 3 }))
+    await withAuth(<VoteButton productId={7} votes={2} voted={false} />, {
+      user: { id: 1, email: 'a@b.vn', name: 'A', role: 'user' },
+    })
+    await fireEvent.press(screen.getByLabelText('Vote'))
+    await waitFor(() => expect(screen.getByText('▲ 3')).toBeTruthy())
+    expect(mockFetch.mock.calls[0][0]).toMatch(/\/products\/7\/vote$/)
+    expect(screen.getByLabelText('Bỏ vote')).toBeTruthy()
+  })
+
+  it('sends guests to login', async () => {
+    await withAuth(<VoteButton productId={7} votes={2} voted={false} />)
+    await fireEvent.press(screen.getByLabelText('Vote'))
+    expect(mockRouter.push).toHaveBeenCalledWith('/login')
+    expect(mockFetch).not.toHaveBeenCalled()
   })
 })

@@ -51,3 +51,12 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE INDEX IF NOT EXISTS idx_feedbacks_user_time ON feedbacks (user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_reports_reporter_time ON reports (reporter_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_products_author_time ON products (author_id, created_at);
+
+-- Upvote: mỗi người chỉ vote 1 lần cho mỗi sản phẩm (kể cả tác giả).
+CREATE TABLE IF NOT EXISTS votes (
+    user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, product_id)
+);
+CREATE INDEX IF NOT EXISTS idx_votes_product ON votes (product_id);

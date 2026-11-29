@@ -3,6 +3,7 @@ import { Alert, Image, Linking, Platform, Pressable, ScrollView, Text, View } fr
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import FeedbackForm from '@/components/feedback-form'
 import ReportBox, { type ReportTarget } from '@/components/report-box'
+import VoteButton from '@/components/vote-button'
 import { Button, Card, ErrorView, Loading, colors, styles } from '@/components/ui'
 import { api, splitTags, type Feedback, type Product } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
@@ -57,7 +58,10 @@ export default function ProductDetail() {
       {p.image_url ? (
         <Image source={{ uri: p.image_url }} style={{ width: '100%', height: 200, borderRadius: 12 }} resizeMode="cover" />
       ) : null}
-      <Text style={styles.title}>{p.title}</Text>
+      <View style={[styles.row, styles.between, { flexWrap: 'nowrap' }]}>
+        <Text style={[styles.title, { flex: 1 }]}>{p.title}</Text>
+        <VoteButton key={`${p.votes}-${p.voted}`} productId={p.id} votes={p.votes} voted={p.voted} />
+      </View>
       <Text style={[styles.muted, { textAlign: 'left' }]}>
         bởi {p.author_name} · {p.views} lượt xem · ★ {p.avg_rating.toFixed(1)}
       </Text>

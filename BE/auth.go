@@ -136,30 +136,48 @@ func me(c *gin.Context) {
 
 // ---------- Middleware ----------
 
-// requireLogin kiểm tra header "Authorization: Bearer <token>".
-// Nếu hợp lệ thì lưu userID và role vào context cho các handler phía sau dùng.
-func requireLogin(c *gin.Context) {
-	header := c.GetHeader("Authorization")
-	tokenStr, ok := strings.CutPrefix(header, "Bearer ")
+// parseToken đọc header "Authorization: Bearer <token>" và trả về userID, role.
+func parseToken(c *gin.Context) (int64, string, bool) {
+	tokenStr, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Bearer ")
 	if !ok {
-		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Bạn cần đăng nhập"})
-		return
+		return 0, "", false
 	}
-
 	claims := jwt.MapClaims{}
 	_, err := jwt.ParseWithClaims(tokenStr, claims, func(t *jwt.Token) (any, error) {
 		return jwtSecret, nil
 	}, jwt.WithValidMethods([]string{"HS256"}))
 	if err != nil {
-		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Phiên đăng nhập đã hết hạn"})
-		return
+		return 0, "", false
 	}
-
 	// Số trong JWT được đọc ra dưới dạng float64.
 	sub, _ := claims["sub"].(float64)
 	role, _ := claims["role"].(string)
-	c.Set("userID", int64(sub))
+	return int64(sub), role, true
+}
+
+// requireLogin bắt buộc có token hợp lệ.
+// Nếu hợp lệ thì lưu userID và role vào context cho các handler phía sau dùng.
+func requireLogin(c *gin.Context) {
+	if !strings.HasPrefix(c.GetHeader("Authorization"), "Bearer ") {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Bạn cần đăng nhập"})
+		return
+	}
+	id, role, ok := parseToken(c)
+	if !ok {
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Phiên đăng nhập đã hết hạn"})
+		return
+	}
+	c.Set("userID", id)
 	c.Set("role", role)
+	c.Next()
+}
+
+// optionalLogin: có token hợp lệ thì lưu userID, không có cũng cho qua (dùng cho trang xem công khai).
+func optionalLogin(c *gin.Context) {
+	if id, role, ok := parseToken(c); ok {
+		c.Set("userID", id)
+		c.Set("role", role)
+	}
 	c.Next()
 }
 

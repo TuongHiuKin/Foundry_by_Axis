@@ -22,7 +22,7 @@ export default function ProductCard({ p }: { p: Product }) {
         <Text style={styles.title} numberOfLines={1}>{p.title}</Text>
         <Text style={styles.desc} numberOfLines={2}>{p.description || 'Chưa có mô tả'}</Text>
         <Text style={styles.meta}>
-          bởi {p.author_name} · ★ {p.avg_rating.toFixed(1)} · {p.feedback_count} góp ý
+          ▲ {p.votes} · bởi {p.author_name} · ★ {p.avg_rating.toFixed(1)} · {p.feedback_count} góp ý
         </Text>
         <View style={ui.row}>
           {splitTags(p.tags).map((t) => (

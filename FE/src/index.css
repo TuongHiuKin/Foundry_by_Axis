@@ -90,3 +90,11 @@ table { width: 100%; border-collapse: collapse; background: var(--card); border-
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
 th { background: #fafafe; font-weight: 600; }
 td button { margin-right: 6px; }
+
+.vote {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--card); color: var(--text, inherit); font-weight: 600; cursor: pointer;
+}
+.vote:hover { border-color: var(--primary); color: var(--primary); }
+.vote.voted { background: var(--primary); border-color: var(--primary); color: white; }
+.vote:disabled { opacity: .6; cursor: default; }

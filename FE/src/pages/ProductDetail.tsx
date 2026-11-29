@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, post, type Feedback, type Product } from '../api'
 import { useAuth } from '../auth'
+import VoteButton from './VoteButton'
 
 const SECTIONS = ['chung', 'giao diện', 'tính năng', 'hiệu năng', 'lỗi']
 
@@ -67,7 +68,10 @@ export default function ProductDetail() {
       <div className="detail-head">
         {product.image_url && <img src={product.image_url} alt="" />}
         <div>
-          <h1>{product.title}</h1>
+          <div className="row">
+            <h1>{product.title}</h1>
+            <VoteButton productId={product.id} votes={product.votes} voted={product.voted} />
+          </div>
           <p className="muted">bởi {product.author_name} · 👁 {product.views} lượt xem · ★ {product.avg_rating.toFixed(1)}</p>
           <p className="pre">{product.description}</p>
           <div className="row">

@@ -16,6 +16,8 @@ export type Product = {
   hidden: boolean
   avg_rating: number
   feedback_count: number
+  votes: number
+  voted: boolean // người đang xem đã vote chưa
   created_at: string
 }
 
