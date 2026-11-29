@@ -118,3 +118,30 @@ test('user edits the public profile and others can see it', async ({ page, brows
   await expect(visitor.getByText(email)).toHaveCount(0)
   await visitor.close()
 })
+
+test('author posts a version that fixes a feedback', async ({ browser }) => {
+  const title = `Changelog target ${Date.now()}`
+  const authorPage = await browser.newPage()
+  await register(authorPage, 'Tac gia', uniqueEmail('author'))
+  await createProduct(authorPage, title, 'Can gop y')
+  const productUrl = authorPage.url()
+
+  const testerPage = await browser.newPage()
+  await register(testerPage, 'Nguoi thu', uniqueEmail('tester'))
+  await testerPage.goto(productUrl)
+  await testerPage.getByPlaceholder('Bạn thấy sản phẩm thế nào?').fill('Chu qua nho')
+  await testerPage.getByRole('button', { name: 'Gửi góp ý' }).click()
+  await expect(testerPage.getByText('Chu qua nho')).toBeVisible()
+
+  await authorPage.reload()
+  await authorPage.getByRole('button', { name: '+ Đăng phiên bản mới' }).click()
+  await authorPage.getByPlaceholder('Tên phiên bản, ví dụ v1.1').fill('v1.1')
+  await authorPage.getByPlaceholder('Bản này thay đổi gì?').fill('Tang co chu')
+  await authorPage.getByRole('checkbox').check()
+  await authorPage.getByRole('button', { name: 'Đăng phiên bản' }).click()
+  await expect(authorPage.locator('.version').getByText('v1.1')).toBeVisible()
+  await expect(authorPage.getByText('✓ Đã sửa góp ý của')).toBeVisible()
+  await expect(authorPage.locator('.status')).toHaveText('Đã sửa')
+  await authorPage.close()
+  await testerPage.close()
+})

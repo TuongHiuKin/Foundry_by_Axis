@@ -113,3 +113,14 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
 export const post = <T,>(path: string, body: unknown) =>
   api<T>(path, { method: 'POST', body: JSON.stringify(body) })
+
+// Một phiên bản trong nhật ký cập nhật của sản phẩm.
+export type Version = {
+  id: number
+  version: string
+  notes: string
+  created_at: string
+  feedbacks: { id: number; user_id: number; user_name: string; content: string }[]
+  avg_rating: number // điểm trung bình các góp ý viết sau bản này
+  feedback_count: number
+}

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import AuthForm from '@/components/auth-form'
+import Changelog from '@/components/changelog'
 import FeedbackForm from '@/components/feedback-form'
 import FeedbackItem from '@/components/feedback-item'
 import ProductCard from '@/components/product-card'
@@ -212,5 +213,26 @@ describe('FeedbackItem status', () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalled())
     expect(mockFetch.mock.calls[0][0]).toMatch(/\/feedbacks\/5\/status$/)
     expect(mockFetch.mock.calls[0][1]).toMatchObject({ method: 'PUT', body: JSON.stringify({ status: 'in_progress' }) })
+  })
+})
+
+describe('Changelog', () => {
+  it('shows versions with fixed feedbacks and rating after release', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, [
+      { id: 1, version: 'v1.1', notes: 'Sửa nút đăng nhập', created_at: '2026-11-03T00:00:00Z', avg_rating: 4.5, feedback_count: 2,
+        feedbacks: [{ id: 5, user_id: 3, user_name: 'Minh', content: 'Nút đăng nhập hơi khó thấy' }] },
+    ]))
+    await render(<Changelog productId={7} />)
+    await waitFor(() => expect(screen.getByText('v1.1')).toBeTruthy())
+    expect(mockFetch.mock.calls[0][0]).toMatch(/\/products\/7\/versions$/)
+    expect(screen.getByText('★ 4.5 từ 2 góp ý sau bản này')).toBeTruthy()
+    expect(screen.getByText('✓ Đã sửa góp ý của Minh: Nút đăng nhập hơi khó thấy')).toBeTruthy()
+  })
+
+  it('renders nothing when there are no versions', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, []))
+    await render(<Changelog productId={7} />)
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled())
+    expect(screen.queryByText('Nhật ký cập nhật')).toBeNull()
   })
 })

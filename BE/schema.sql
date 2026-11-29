@@ -90,3 +90,18 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_
 -- Hồ sơ công khai. Ảnh đại diện là link (thường là Google Drive của chính người dùng), Foundry không lưu file.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT '';
+
+-- Changelog: tác giả đăng phiên bản mới và gắn các góp ý đã được sửa trong bản đó.
+CREATE TABLE IF NOT EXISTS product_versions (
+    id         BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    version    TEXT NOT NULL,              -- ví dụ "v1.1"
+    notes      TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_product_versions_product ON product_versions (product_id, created_at);
+CREATE TABLE IF NOT EXISTS version_feedbacks (
+    version_id  BIGINT NOT NULL REFERENCES product_versions(id) ON DELETE CASCADE,
+    feedback_id BIGINT NOT NULL REFERENCES feedbacks(id) ON DELETE CASCADE,
+    PRIMARY KEY (version_id, feedback_id)
+);

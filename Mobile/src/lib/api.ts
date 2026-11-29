@@ -99,6 +99,17 @@ export type Profile = {
   fixed_feedback_count: number
 }
 
+// Một phiên bản trong nhật ký cập nhật (giống web).
+export type Version = {
+  id: number
+  version: string
+  notes: string
+  created_at: string
+  feedbacks: { id: number; user_id: number; user_name: string; content: string }[]
+  avg_rating: number
+  feedback_count: number
+}
+
 export type AuthResponse = { token: string; user: User }
 
 // Giống web: tag gợi ý ở trang chủ và các mục góp ý.

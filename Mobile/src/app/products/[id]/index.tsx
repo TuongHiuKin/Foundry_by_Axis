@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { Alert, Image, Linking, Platform, ScrollView, Text, View } from 'react-native'
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import FeedbackForm from '@/components/feedback-form'
+import Changelog from '@/components/changelog'
 import FeedbackItem from '@/components/feedback-item'
 import ReportBox, { type ReportTarget } from '@/components/report-box'
 import VoteButton from '@/components/vote-button'
@@ -100,6 +101,8 @@ export default function ProductDetail() {
         <Button title="Báo cáo sản phẩm" variant="ghost" onPress={() => setReportTarget({ product_id: p.id })} />
       )}
       {reportTarget && <ReportBox target={reportTarget} onClose={() => setReportTarget(null)} />}
+
+      <Changelog productId={p.id} />
 
       <Text style={styles.h2}>Góp ý ({list.length})</Text>
       {list.length > 0 && (
