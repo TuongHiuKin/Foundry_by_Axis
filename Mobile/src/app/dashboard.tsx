@@ -42,9 +42,7 @@ export default function Dashboard() {
           <Text style={styles.h2}>Góp ý theo trạng thái</Text>
           <View style={[local.stats, { flexWrap: 'wrap' }]}>
             {(Object.keys(STATUS_LABELS) as FeedbackStatus[]).map((s) => (
-              <View key={s} style={{ width: '31%' }}>
-                <Stat label={STATUS_LABELS[s]} value={d.status_counts?.[s] ?? 0} />
-              </View>
+              <Stat key={s} label={STATUS_LABELS[s]} value={d.status_counts?.[s] ?? 0} third />
             ))}
           </View>
           <Button title="+ Đăng sản phẩm" onPress={() => router.push('/products/new')} />
@@ -86,9 +84,10 @@ export default function Dashboard() {
   )
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+// third: chiếm khoảng 1/3 hàng để 5 trạng thái tự xuống dòng.
+function Stat({ label, value, third }: { label: string; value: number; third?: boolean }) {
   return (
-    <View style={local.stat}>
+    <View style={[local.stat, third && { flexBasis: '30%' }]}>
       <Text style={local.statValue}>{value}</Text>
       <Text style={[styles.muted, styles.small]}>{label}</Text>
     </View>
