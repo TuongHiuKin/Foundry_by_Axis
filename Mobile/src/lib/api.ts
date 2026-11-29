@@ -44,6 +44,7 @@ export type Feedback = {
   status: FeedbackStatus
   created_at: string
   replies: Reply[]
+  user_badges: Badge[]
 }
 
 export type FeedbackStatus = 'new' | 'acknowledged' | 'in_progress' | 'done' | 'wont_do'
@@ -97,6 +98,8 @@ export type Profile = {
   products: Product[]
   feedback_count: number
   fixed_feedback_count: number
+  points: number
+  badges: Badge[]
 }
 
 // Một phiên bản trong nhật ký cập nhật (giống web).
@@ -109,6 +112,20 @@ export type Version = {
   avg_rating: number
   feedback_count: number
 }
+
+export type Badge = { code: 'active' | 'sharp_eye' | 'top3_week'; label: string }
+
+export type WeekLeaderboard = {
+  week: string
+  starts_at: string
+  ends_at: string
+  prev_week: string
+  next_week: string
+  is_current: boolean
+  items: { rank: number; week_votes: number; votes_hidden: boolean; product: Product }[]
+}
+
+export type Contributor = { user_id: number; name: string; points: number; feedback_count: number; badges: Badge[] }
 
 export type AuthResponse = { token: string; user: User }
 

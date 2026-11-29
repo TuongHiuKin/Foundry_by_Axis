@@ -1,5 +1,6 @@
 import { FlatList, Image, Text, View } from 'react-native'
 import { Stack, useLocalSearchParams } from 'expo-router'
+import Badges from '@/components/badges'
 import ProductCard from '@/components/product-card'
 import { ErrorView, Loading, colors, styles } from '@/components/ui'
 import type { Profile } from '@/lib/api'
@@ -32,6 +33,8 @@ export default function UserProfile() {
             )}
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>{p.name}</Text>
+              <Text style={{ fontWeight: '700', color: colors.violet }}>{p.points} điểm uy tín</Text>
+              <View style={styles.row}><Badges list={p.badges} /></View>
               <Text style={[styles.muted, styles.small, { textAlign: 'left' }]}>
                 Tham gia {new Date(p.created_at).toLocaleDateString('vi-VN')}
               </Text>

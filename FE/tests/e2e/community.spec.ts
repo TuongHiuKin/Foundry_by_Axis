@@ -145,3 +145,39 @@ test('author posts a version that fixes a feedback', async ({ browser }) => {
   await authorPage.close()
   await testerPage.close()
 })
+
+test('leaderboard page shows this week and contributors tab', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Xếp hạng' }).click()
+  await expect(page.getByRole('heading', { name: 'Bảng xếp hạng' })).toBeVisible()
+  await expect(page.getByText(/^Tuần này ·/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tuần sau →' })).toBeDisabled()
+  await page.getByRole('button', { name: '← Tuần trước' }).click()
+  await expect(page.getByRole('button', { name: 'Tuần sau →' })).toBeEnabled()
+  await page.getByRole('tab', { name: 'Người góp ý hàng đầu' }).click()
+  await expect(page.getByText('Điểm từ góp ý viết trong 30 ngày qua', { exact: false })).toBeVisible()
+})
+
+test('fixed feedback gives the writer reputation points', async ({ browser }) => {
+  const title = `Points target ${Date.now()}`
+  const authorPage = await browser.newPage()
+  await register(authorPage, 'Tac gia', uniqueEmail('author'))
+  await createProduct(authorPage, title, 'Can gop y')
+  const productUrl = authorPage.url()
+
+  const testerPage = await browser.newPage()
+  await register(testerPage, 'Nguoi diem', uniqueEmail('tester'))
+  await testerPage.goto(productUrl)
+  await testerPage.getByPlaceholder('Bạn thấy sản phẩm thế nào?').fill('Thieu nut quay lai')
+  await testerPage.getByRole('button', { name: 'Gửi góp ý' }).click()
+  await expect(testerPage.getByText('Thieu nut quay lai')).toBeVisible()
+
+  await authorPage.reload()
+  await authorPage.getByLabel('Trạng thái góp ý của Nguoi diem').selectOption('done')
+  await expect(authorPage.getByText('Tác giả đã xử lý 1/1 góp ý')).toBeVisible()
+
+  await testerPage.getByRole('link', { name: /Chào, Nguoi diem/ }).click()
+  await expect(testerPage.getByText('12 điểm uy tín')).toBeVisible()
+  await authorPage.close()
+  await testerPage.close()
+})

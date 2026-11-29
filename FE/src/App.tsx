@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard'
 import Admin from './pages/Admin'
 import Notifications, { NotificationBell } from './pages/Notifications'
 import Profile from './pages/Profile'
+import Top from './pages/Top'
 
 const navClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link active' : 'nav-link')
 
@@ -25,6 +26,7 @@ export default function App() {
           </Link>
           <nav className="nav-links" aria-label="Điều hướng chính">
             <NavLink to="/" end className={navClass}>Khám phá</NavLink>
+            <NavLink to="/top" className={navClass}>Xếp hạng</NavLink>
             {user && <NavLink to="/dashboard" className={navClass}>Dashboard</NavLink>}
             {user?.role === 'admin' && <NavLink to="/admin" className={navClass}>Admin</NavLink>}
           </nav>
@@ -58,6 +60,7 @@ export default function App() {
           <Route path="/products/new" element={<NeedLogin><ProductForm /></NeedLogin>} />
           <Route path="/products/:id/edit" element={<NeedLogin><ProductForm /></NeedLogin>} />
           <Route path="/dashboard" element={<NeedLogin><Dashboard /></NeedLogin>} />
+          <Route path="/top" element={<Top />} />
           <Route path="/u/:id" element={<Profile />} />
           <Route path="/notifications" element={<NeedLogin><Notifications /></NeedLogin>} />
           <Route path="/admin" element={<NeedLogin admin><Admin /></NeedLogin>} />

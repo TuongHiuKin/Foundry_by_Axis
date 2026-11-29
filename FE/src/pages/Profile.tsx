@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { api, type Profile as ProfileData } from '../api'
 import { Stat } from './Dashboard'
 import ProductCard from './ProductCard'
+import Badges from './Badges'
 
 // Trang hồ sơ công khai /u/:id
 export default function Profile() {
@@ -27,6 +28,7 @@ export default function Profile() {
         )}
         <div>
           <h1>{p.name}</h1>
+          <p><span className="points">{p.points} điểm uy tín</span> <Badges list={p.badges} /></p>
           <p className="muted small">Tham gia {new Date(p.created_at).toLocaleDateString('vi-VN')}</p>
           {p.bio && <p className="pre">{p.bio}</p>}
         </div>

@@ -36,6 +36,9 @@ export default function Home() {
         options={{
           headerRight: () => (
             <View style={[styles.row, { gap: 16 }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Xếp hạng" onPress={() => router.push('/top')} hitSlop={10}>
+                <Text style={{ color: colors.primary, fontWeight: '700' }}>🏆</Text>
+              </Pressable>
               {user && (
                 <Pressable
                   accessibilityRole="button"

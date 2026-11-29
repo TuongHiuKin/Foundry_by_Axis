@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import AuthForm from '@/components/auth-form'
 import Changelog from '@/components/changelog'
+import Top from '@/app/top'
 import FeedbackForm from '@/components/feedback-form'
 import FeedbackItem from '@/components/feedback-item'
 import ProductCard from '@/components/product-card'
@@ -163,6 +164,7 @@ const feedback: Feedback = {
   content: 'Nút đăng nhập hơi khó thấy',
   status: 'new',
   created_at: '2026-11-02T00:00:00Z',
+  user_badges: [{ code: 'sharp_eye', label: 'Mắt tinh' }],
   replies: [
     { id: 1, feedback_id: 5, user_id: 2, user_name: 'Lan', is_author: true, content: 'Cảm ơn bạn', created_at: '2026-11-02T01:00:00Z' },
   ],
@@ -234,5 +236,32 @@ describe('Changelog', () => {
     await render(<Changelog productId={7} />)
     await waitFor(() => expect(mockFetch).toHaveBeenCalled())
     expect(screen.queryByText('Nhật ký cập nhật')).toBeNull()
+  })
+})
+
+describe('Top', () => {
+  it('shows weekly ranking with medals and hides fresh vote counts', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, {
+      week: '2026-W49', starts_at: '', ends_at: '', prev_week: '2026-W48', next_week: '2026-W50', is_current: true,
+      items: [
+        { rank: 1, week_votes: 5, votes_hidden: false, product },
+        { rank: 2, week_votes: 0, votes_hidden: true, product: { ...product, id: 8, title: 'App mới' } },
+      ],
+    }))
+    await render(<Top />)
+    await waitFor(() => expect(screen.getByText('Sổ tay từ vựng')).toBeTruthy())
+    expect(screen.getByText('🥇')).toBeTruthy()
+    expect(screen.getByText('▲ 5')).toBeTruthy()
+    expect(screen.getByText('Mới đăng')).toBeTruthy()
+  })
+
+  it('switches to contributors with points and badges', async () => {
+    mockFetch.mockReturnValueOnce(reply(200, { week: '2026-W49', starts_at: '', ends_at: '', prev_week: '', next_week: '', is_current: true, items: [] }))
+    mockFetch.mockReturnValueOnce(reply(200, [{ user_id: 3, name: 'Minh', points: 24, feedback_count: 5, badges: [{ code: 'active', label: 'Người góp ý tích cực' }] }]))
+    await render(<Top />)
+    await fireEvent.press(screen.getByText('Người góp ý'))
+    await waitFor(() => expect(screen.getByText('24 điểm')).toBeTruthy())
+    expect(mockFetch.mock.calls[1][0]).toMatch(/\/leaderboard\/contributors$/)
+    expect(screen.getByText('💬 Người góp ý tích cực')).toBeTruthy()
   })
 })

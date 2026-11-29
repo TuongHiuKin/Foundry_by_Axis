@@ -17,6 +17,8 @@ type Profile struct {
 	Products           []Product `json:"products"`
 	FeedbackCount      int       `json:"feedback_count"`       // số góp ý đã viết
 	FixedFeedbackCount int       `json:"fixed_feedback_count"` // số góp ý được tác giả đánh dấu "Đã sửa"
+	Points             int       `json:"points"`               // điểm uy tín
+	Badges             []Badge   `json:"badges"`
 }
 
 // GET /api/users/:id
@@ -36,6 +38,13 @@ func getProfile(c *gin.Context) {
 		c.JSON(404, gin.H{"error": "Không tìm thấy người dùng"})
 		return
 	}
+	stats, err := statsFor(c, []int64{p.ID})
+	if err != nil {
+		serverError(c, err)
+		return
+	}
+	p.Points = stats[p.ID].points()
+	p.Badges = stats[p.ID].badges()
 	p.Products, err = queryProducts(c,
 		productSelect+` WHERE p.author_id = $1 AND p.hidden = false ORDER BY p.created_at DESC`, id)
 	if err != nil {

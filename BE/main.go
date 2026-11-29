@@ -66,6 +66,10 @@ func setupRoutes(r *gin.Engine) {
 	api.GET("/products/:id/versions", listVersions)
 	api.POST("/products/:id/versions", requireLogin, createVersion)
 
+	// Bảng xếp hạng
+	api.GET("/leaderboard/products", optionalLogin, productLeaderboard)
+	api.GET("/leaderboard/contributors", contributorLeaderboard)
+
 	// Báo cáo vi phạm
 	api.POST("/reports", requireLogin, createReport)
 
