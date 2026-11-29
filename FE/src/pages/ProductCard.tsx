@@ -5,7 +5,12 @@ import VoteButton from './VoteButton'
 export default function ProductCard({ p }: { p: Product }) {
   return (
     <Link to={`/products/${p.id}`} className="card">
-      {p.image_url ? <img src={p.image_url} alt="" /> : <div className="img-placeholder">{p.title[0]}</div>}
+      {p.image_url ? (
+        // Ảnh lỗi (ví dụ file Drive đã bị xoá) thì ẩn đi.
+        <img src={p.image_url} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
+      ) : (
+        <div className="img-placeholder">{p.title[0]}</div>
+      )}
       <div className="card-body">
         <div className="row between">
           <h3>{p.title}</h3>

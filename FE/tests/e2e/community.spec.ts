@@ -93,3 +93,28 @@ test('tester gets a notification when the author replies', async ({ browser }) =
   await authorPage.close()
   await testerPage.close()
 })
+
+test('user edits the public profile and others can see it', async ({ page, browser }) => {
+  const title = `Profile product ${Date.now()}`
+  const email = uniqueEmail('profile')
+  await register(page, 'Chu ho so', email)
+  await createProduct(page, title, 'San pham tren ho so')
+
+  await page.goto('/dashboard')
+  await page.getByLabel('Giới thiệu').fill('Sinh vien lam app hoc tu vung')
+  await page.getByLabel('Ảnh đại diện').fill('https://drive.google.com/file/d/1AbCdE/view?usp=sharing')
+  await expect(page.getByAltText('Xem trước ảnh')).toHaveAttribute('src', 'https://drive.google.com/thumbnail?id=1AbCdE&sz=w800')
+  await page.getByRole('button', { name: 'Lưu hồ sơ' }).click()
+  await expect(page.getByText('Đã lưu hồ sơ.')).toBeVisible()
+
+  const visitor = await browser.newPage()
+  await visitor.goto('/')
+  await visitor.getByPlaceholder('Tìm sản phẩm...').fill(title)
+  await visitor.getByRole('heading', { name: title }).click()
+  await visitor.getByRole('link', { name: 'Chu ho so' }).click()
+  await expect(visitor.getByRole('heading', { level: 1, name: 'Chu ho so' })).toBeVisible()
+  await expect(visitor.getByText('Sinh vien lam app hoc tu vung')).toBeVisible()
+  await expect(visitor.getByRole('heading', { name: title })).toBeVisible()
+  await expect(visitor.getByText(email)).toHaveCount(0)
+  await visitor.close()
+})

@@ -87,6 +87,18 @@ export function productIdFromLink(link: string): string | null {
   return m ? m[1] : null
 }
 
+// Hồ sơ công khai (không có email).
+export type Profile = {
+  id: number
+  name: string
+  bio: string
+  avatar_url: string
+  created_at: string
+  products: Product[]
+  feedback_count: number
+  fixed_feedback_count: number
+}
+
 export type AuthResponse = { token: string; user: User }
 
 // Giống web: tag gợi ý ở trang chủ và các mục góp ý.

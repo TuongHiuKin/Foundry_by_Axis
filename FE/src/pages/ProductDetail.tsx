@@ -68,13 +68,13 @@ export default function ProductDetail() {
   return (
     <div className="detail">
       <div className="detail-head">
-        {product.image_url && <img src={product.image_url} alt="" />}
+        {product.image_url && <img src={product.image_url} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />}
         <div>
           <div className="row">
             <h1>{product.title}</h1>
             <VoteButton productId={product.id} votes={product.votes} voted={product.voted} />
           </div>
-          <p className="muted">bởi {product.author_name} · 👁 {product.views} lượt xem · ★ {product.avg_rating.toFixed(1)}</p>
+          <p className="muted">bởi <Link to={`/u/${product.author_id}`}>{product.author_name}</Link> · 👁 {product.views} lượt xem · ★ {product.avg_rating.toFixed(1)}</p>
           <p className="pre">{product.description}</p>
           <div className="row">
             {product.link && <a className="btn" href={product.link} target="_blank" rel="noreferrer">Dùng thử</a>}

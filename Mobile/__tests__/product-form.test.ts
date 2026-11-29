@@ -11,7 +11,11 @@ describe('validateProduct', () => {
   })
 
   it('accepts a valid product', () => {
-    expect(validateProduct({ ...emptyProduct, title: 'A', link: 'https://a.vn', image_url: 'http://b.vn/x.png' })).toBe('')
+    expect(validateProduct({ ...emptyProduct, title: 'A', link: 'http://a.vn', image_url: 'https://b.vn/x.png' })).toBe('')
+  })
+
+  it('requires https for the image link, like the server', () => {
+    expect(validateProduct({ ...emptyProduct, title: 'A', image_url: 'http://b.vn/x.png' })).toMatch(/https/)
   })
 })
 

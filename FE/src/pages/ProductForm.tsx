@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, post, type Product } from '../api'
+import ImageField from './ImageField'
 
 // Dùng chung cho cả "Đăng sản phẩm mới" và "Sửa sản phẩm".
 export default function ProductForm() {
@@ -41,7 +42,7 @@ export default function ProductForm() {
       <label>Tên sản phẩm<input required value={form.title} onChange={(e) => set('title', e.target.value)} /></label>
       <label>Mô tả<textarea rows={5} value={form.description} onChange={(e) => set('description', e.target.value)} /></label>
       <label>Link dùng thử<input placeholder="https://..." value={form.link} onChange={(e) => set('link', e.target.value)} /></label>
-      <label>Link ảnh bìa<input placeholder="https://..." value={form.image_url} onChange={(e) => set('image_url', e.target.value)} /></label>
+      <ImageField label="Link ảnh bìa" value={form.image_url} onChange={(v) => set('image_url', v)} />
       <label>Thẻ (cách nhau bằng dấu phẩy)<input placeholder="web,ai" value={form.tags} onChange={(e) => set('tags', e.target.value)} /></label>
       {error && <p className="error">{error}</p>}
       <button className="btn">{id ? 'Lưu' : 'Đăng'}</button>

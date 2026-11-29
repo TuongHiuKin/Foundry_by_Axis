@@ -64,7 +64,15 @@ export default function ProductDetail() {
         <VoteButton key={`${p.votes}-${p.voted}`} productId={p.id} votes={p.votes} voted={p.voted} />
       </View>
       <Text style={[styles.muted, { textAlign: 'left' }]}>
-        bởi {p.author_name} · {p.views} lượt xem · ★ {p.avg_rating.toFixed(1)}
+        bởi{' '}
+        <Text
+          accessibilityRole="link"
+          style={{ color: colors.primary, fontWeight: '600' }}
+          onPress={() => router.push({ pathname: '/users/[id]', params: { id: String(p.author_id) } })}
+        >
+          {p.author_name}
+        </Text>
+        {' '}· {p.views} lượt xem · ★ {p.avg_rating.toFixed(1)}
       </Text>
       <View style={styles.row}>
         {splitTags(p.tags).map((t) => (

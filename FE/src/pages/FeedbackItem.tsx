@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { STATUS_LABELS, api, post, type Feedback, type FeedbackStatus } from '../api'
 import { useAuth } from '../auth'
 
@@ -50,7 +51,7 @@ export default function FeedbackItem({ f, productAuthorId, onChanged, onReport }
     <div className="box feedback">
       <div className="row between">
         <div className="row">
-          <strong>{f.user_name}</strong>
+          <Link to={`/u/${f.user_id}`}><strong>{f.user_name}</strong></Link>
           <span className={`status status-${f.status}`}>{STATUS_LABELS[f.status]}</span>
         </div>
         <span className="muted small">{'★'.repeat(f.rating)} · {f.section}</span>
@@ -62,7 +63,7 @@ export default function FeedbackItem({ f, productAuthorId, onChanged, onReport }
           {f.replies.map((r) => (
             <div key={r.id} className={r.is_author ? 'reply reply-author' : 'reply'}>
               <div className="small">
-                <strong>{r.user_name}</strong>
+                <Link to={`/u/${r.user_id}`}><strong>{r.user_name}</strong></Link>
                 {r.is_author && <span className="badge">Tác giả</span>}
               </div>
               <p className="pre">{r.content}</p>

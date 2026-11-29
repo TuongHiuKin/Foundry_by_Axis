@@ -70,6 +70,10 @@ func setupRoutes(r *gin.Engine) {
 	api.POST("/notifications/read-all", requireLogin, readAllNotifications)
 	api.POST("/notifications/:id/read", requireLogin, readNotification)
 
+	// Hồ sơ công khai
+	api.GET("/users/:id", optionalLogin, getProfile)
+	api.PUT("/me/profile", requireLogin, updateProfile)
+
 	// Dashboard của tác giả
 	api.GET("/me/dashboard", requireLogin, authorDashboard)
 

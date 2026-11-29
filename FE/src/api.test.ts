@@ -75,3 +75,18 @@ describe('feedback status helpers', () => {
     expect(handledCount([])).toBe(0)
   })
 })
+
+describe('driveImageUrl', () => {
+  it('turns a Drive share link into a thumbnail link', async () => {
+    const { driveImageUrl } = await import('./api')
+    const thumb = 'https://drive.google.com/thumbnail?id=1AbC_d-9&sz=w800'
+    expect(driveImageUrl('https://drive.google.com/file/d/1AbC_d-9/view?usp=sharing')).toBe(thumb)
+    expect(driveImageUrl('https://drive.google.com/open?id=1AbC_d-9')).toBe(thumb)
+  })
+
+  it('keeps other links as they are', async () => {
+    const { driveImageUrl } = await import('./api')
+    expect(driveImageUrl(' https://i.imgur.com/a.png ')).toBe('https://i.imgur.com/a.png')
+    expect(driveImageUrl('')).toBe('')
+  })
+})

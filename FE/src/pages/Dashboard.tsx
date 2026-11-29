@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { STATUS_LABELS, api, type FeedbackStatus, type Product } from '../api'
+import ProfileForm from './ProfileForm'
 
 type DashboardData = {
   products: Product[]
@@ -53,6 +54,7 @@ export default function Dashboard() {
         </tbody>
       </table>
       {data.products.length === 0 && <p className="muted">Bạn chưa đăng sản phẩm nào.</p>}
+      <ProfileForm />
     </>
   )
 }

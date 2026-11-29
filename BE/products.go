@@ -141,11 +141,25 @@ type productInput struct {
 	Tags        string `json:"tags"`
 }
 
+// cleanImageURL kiểm tra và chuẩn hoá link ảnh sản phẩm (đổi link Google Drive sang link ảnh).
+func cleanImageURL(c *gin.Context, in *productInput) bool {
+	img, err := normalizeImageURL(in.ImageURL)
+	if err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return false
+	}
+	in.ImageURL = img
+	return true
+}
+
 // POST /api/products
 func createProduct(c *gin.Context) {
 	var in productInput
 	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(400, gin.H{"error": "Tên sản phẩm là bắt buộc"})
+		return
+	}
+	if !cleanImageURL(c, &in) {
 		return
 	}
 	if tooMany(c, 5, "Mỗi ngày chỉ được đăng tối đa 5 sản phẩm",
@@ -190,6 +204,9 @@ func updateProduct(c *gin.Context) {
 	var in productInput
 	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(400, gin.H{"error": "Tên sản phẩm là bắt buộc"})
+		return
+	}
+	if !cleanImageURL(c, &in) {
 		return
 	}
 	_, err := db.Exec(c,

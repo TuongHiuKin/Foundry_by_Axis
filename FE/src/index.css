@@ -120,3 +120,8 @@ td button { margin-right: 6px; }
 }
 .notification { width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
 .notification.unread { border-left: 4px solid var(--primary); font-weight: 600; }
+
+.preview { max-width: 240px; max-height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.profile-head { display: flex; gap: 20px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.avatar-placeholder { display: flex; align-items: center; justify-content: center; background: #fff3ee; color: var(--primary); font-size: 40px; font-weight: 800; }

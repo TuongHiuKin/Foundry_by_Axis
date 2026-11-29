@@ -71,6 +71,27 @@ export type Notification = {
 
 export type NotificationList = { items: Notification[]; unread: number }
 
+// Hồ sơ công khai (không có email).
+export type Profile = {
+  id: number
+  name: string
+  bio: string
+  avatar_url: string
+  created_at: string
+  products: Product[]
+  feedback_count: number
+  fixed_feedback_count: number
+}
+
+// Giống BE (normalizeImageURL): đổi link chia sẻ Google Drive sang link ảnh xem được, để xem trước trên form.
+export function driveImageUrl(link: string) {
+  const raw = link.trim()
+  if (!raw.startsWith('https://drive.google.com/')) return raw
+  const url = new URL(raw)
+  const id = /^\/file\/d\/([\w-]+)/.exec(url.pathname)?.[1] ?? url.searchParams.get('id')
+  return id && /^[\w-]+$/.test(id) ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : raw
+}
+
 export function getToken() {
   return localStorage.getItem('token')
 }
