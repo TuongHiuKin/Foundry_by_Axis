@@ -6,7 +6,7 @@ import FeedbackItem from '@/components/feedback-item'
 import ReportBox, { type ReportTarget } from '@/components/report-box'
 import VoteButton from '@/components/vote-button'
 import { Button, Card, ErrorView, Loading, colors, styles } from '@/components/ui'
-import { api, splitTags, type Feedback, type Product } from '@/lib/api'
+import { api, handledCount, splitTags, type Feedback, type Product } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useApi } from '@/lib/use-api'
 
@@ -94,6 +94,9 @@ export default function ProductDetail() {
       {reportTarget && <ReportBox target={reportTarget} onClose={() => setReportTarget(null)} />}
 
       <Text style={styles.h2}>Góp ý ({list.length})</Text>
+      {list.length > 0 && (
+        <Text style={[styles.muted, { textAlign: 'left' }]}>Tác giả đã xử lý {handledCount(list)}/{list.length} góp ý</Text>
+      )}
       {user ? (
         <FeedbackForm productId={p.id} onSent={() => { feedbacks.reload(); product.reload() }} />
       ) : (

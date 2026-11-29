@@ -228,10 +228,32 @@ func authorDashboard(c *gin.Context) {
 		totalViews += p.Views
 		totalFeedbacks += p.Feedbacks
 	}
+
+	// Đếm góp ý theo trạng thái trên tất cả sản phẩm của tôi.
+	statusCounts := map[string]int{"new": 0, "acknowledged": 0, "in_progress": 0, "done": 0, "wont_do": 0}
+	rows, err := db.Query(c,
+		`SELECT f.status, COUNT(*) FROM feedbacks f JOIN products p ON p.id = f.product_id
+		 WHERE p.author_id = $1 GROUP BY f.status`, currentUserID(c))
+	if err != nil {
+		serverError(c, err)
+		return
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var status string
+		var n int
+		if err := rows.Scan(&status, &n); err != nil {
+			serverError(c, err)
+			return
+		}
+		statusCounts[status] = n
+	}
+
 	c.JSON(200, gin.H{
 		"products":        products,
 		"total_products":  len(products),
 		"total_views":     totalViews,
 		"total_feedbacks": totalFeedbacks,
+		"status_counts":   statusCounts,
 	})
 }

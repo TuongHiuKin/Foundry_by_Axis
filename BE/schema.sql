@@ -70,3 +70,7 @@ CREATE TABLE IF NOT EXISTS feedback_replies (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_feedback_replies_feedback ON feedback_replies (feedback_id, created_at);
+
+-- Trạng thái xử lý góp ý do tác giả đặt:
+-- 'new' (Mới), 'acknowledged' (Đã ghi nhận), 'in_progress' (Đang làm), 'done' (Đã sửa), 'wont_do' (Không làm).
+ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';

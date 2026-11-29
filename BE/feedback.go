@@ -15,6 +15,7 @@ type Feedback struct {
 	Section   string    `json:"section"`
 	Rating    int       `json:"rating"`
 	Content   string    `json:"content"`
+	Status    string    `json:"status"`
 	CreatedAt time.Time `json:"created_at"`
 	Replies   []Reply   `json:"replies"`
 }
@@ -30,16 +31,27 @@ type Reply struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
-// GET /api/products/:id/feedbacks
+// Các trạng thái hợp lệ của góp ý.
+var feedbackStatuses = map[string]bool{
+	"new": true, "acknowledged": true, "in_progress": true, "done": true, "wont_do": true,
+}
+
+// GET /api/products/:id/feedbacks?status=done
 func listFeedbacks(c *gin.Context) {
 	id, ok := idParam(c)
 	if !ok {
 		return
 	}
+	status := c.Query("status")
+	if status != "" && !feedbackStatuses[status] {
+		c.JSON(400, gin.H{"error": "Trạng thái góp ý không hợp lệ"})
+		return
+	}
 	rows, err := db.Query(c,
-		`SELECT f.id, f.product_id, f.user_id, u.name, f.section, f.rating, f.content, f.created_at
+		`SELECT f.id, f.product_id, f.user_id, u.name, f.section, f.rating, f.content, f.status, f.created_at
 		 FROM feedbacks f JOIN users u ON u.id = f.user_id
-		 WHERE f.product_id = $1 ORDER BY f.created_at DESC`, id)
+		 WHERE f.product_id = $1 AND ($2 = '' OR f.status = $2)
+		 ORDER BY f.created_at DESC`, id, status)
 	if err != nil {
 		serverError(c, err)
 		return
@@ -50,7 +62,7 @@ func listFeedbacks(c *gin.Context) {
 	for rows.Next() {
 		f := Feedback{Replies: []Reply{}}
 		if err := rows.Scan(&f.ID, &f.ProductID, &f.UserID, &f.UserName, &f.Section,
-			&f.Rating, &f.Content, &f.CreatedAt); err != nil {
+			&f.Rating, &f.Content, &f.Status, &f.CreatedAt); err != nil {
 			serverError(c, err)
 			return
 		}
@@ -190,4 +202,41 @@ func createReply(c *gin.Context) {
 		return
 	}
 	c.JSON(201, gin.H{"id": replyID})
+}
+
+type statusInput struct {
+	Status string `json:"status"`
+}
+
+// PUT /api/feedbacks/:id/status: tác giả sản phẩm (hoặc admin) đổi trạng thái xử lý góp ý.
+func updateFeedbackStatus(c *gin.Context) {
+	id, ok := idParam(c)
+	if !ok {
+		return
+	}
+	var in statusInput
+	_ = c.ShouldBindJSON(&in)
+	if !feedbackStatuses[in.Status] {
+		c.JSON(400, gin.H{"error": "Trạng thái góp ý không hợp lệ"})
+		return
+	}
+
+	var authorID int64
+	err := db.QueryRow(c,
+		`SELECT p.author_id FROM feedbacks f JOIN products p ON p.id = f.product_id WHERE f.id = $1`,
+		id).Scan(&authorID)
+	if err != nil {
+		c.JSON(404, gin.H{"error": "Không tìm thấy góp ý"})
+		return
+	}
+	if authorID != currentUserID(c) && c.GetString("role") != "admin" {
+		c.JSON(403, gin.H{"error": "Chỉ tác giả sản phẩm mới được đổi trạng thái góp ý"})
+		return
+	}
+
+	if _, err := db.Exec(c, `UPDATE feedbacks SET status = $1 WHERE id = $2`, in.Status, id); err != nil {
+		serverError(c, err)
+		return
+	}
+	c.JSON(200, gin.H{"ok": true, "status": in.Status})
 }

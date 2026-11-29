@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { post, type Feedback } from '../api'
+import { STATUS_LABELS, api, post, type Feedback, type FeedbackStatus } from '../api'
 import { useAuth } from '../auth'
 
 type Props = {
@@ -18,6 +18,18 @@ export default function FeedbackItem({ f, productAuthorId, onChanged, onReport }
 
   // Chỉ 2 người trong cuộc hội thoại mới thấy ô trả lời.
   const canReply = !!user && (user.id === productAuthorId || user.id === f.user_id)
+  // Tác giả sản phẩm (hoặc admin) đổi được trạng thái góp ý.
+  const canSetStatus = !!user && (user.id === productAuthorId || user.role === 'admin')
+
+  async function changeStatus(status: FeedbackStatus) {
+    setError('')
+    try {
+      await api(`/feedbacks/${f.id}/status`, { method: 'PUT', body: JSON.stringify({ status }) })
+      onChanged()
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
 
   async function sendReply(e: FormEvent) {
     e.preventDefault()
@@ -37,7 +49,10 @@ export default function FeedbackItem({ f, productAuthorId, onChanged, onReport }
   return (
     <div className="box feedback">
       <div className="row between">
-        <strong>{f.user_name}</strong>
+        <div className="row">
+          <strong>{f.user_name}</strong>
+          <span className={`status status-${f.status}`}>{STATUS_LABELS[f.status]}</span>
+        </div>
         <span className="muted small">{'★'.repeat(f.rating)} · {f.section}</span>
       </div>
       <p className="pre">{f.content}</p>
@@ -67,6 +82,18 @@ export default function FeedbackItem({ f, productAuthorId, onChanged, onReport }
           />
           <button className="btn-ghost" disabled={sending || !reply.trim()}>Trả lời</button>
         </form>
+      )}
+      {canSetStatus && (
+        <label className="row small">
+          Trạng thái
+          <select
+            aria-label={`Trạng thái góp ý của ${f.user_name}`}
+            value={f.status}
+            onChange={(e) => changeStatus(e.target.value as FeedbackStatus)}
+          >
+            {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
       )}
       {error && <p className="error small">{error}</p>}
       {user && <button className="link small" onClick={onReport}>Báo cáo góp ý này</button>}

@@ -106,3 +106,9 @@ td button { margin-right: 6px; }
 .reply-form { display: flex; gap: 8px; }
 .reply-form input { flex: 1; }
 .feedback p { margin: 0; }
+
+.status { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef0f5; color: var(--muted); }
+.status-acknowledged { background: #e8f0fe; color: #1a56c4; }
+.status-in_progress { background: #fff4d6; color: #8a5a00; }
+.status-done { background: #e3f6e8; color: #1e7a3c; }
+.status-wont_do { background: #f3e8e8; color: #9a3b3b; }

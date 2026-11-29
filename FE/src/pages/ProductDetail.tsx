@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api, post, type Feedback, type Product } from '../api'
+import { STATUS_LABELS, api, handledCount, post, type Feedback, type Product } from '../api'
 import { useAuth } from '../auth'
 import VoteButton from './VoteButton'
 import FeedbackItem from './FeedbackItem'
@@ -20,6 +20,7 @@ export default function ProductDetail() {
   const [rating, setRating] = useState(5)
   const [content, setContent] = useState('')
   const [msg, setMsg] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
 
   function loadFeedbacks() {
     api<Feedback[]>(`/products/${id}/feedbacks`).then(setFeedbacks)
@@ -85,6 +86,9 @@ export default function ProductDetail() {
       </div>
 
       <h2>Góp ý ({feedbacks.length})</h2>
+      {feedbacks.length > 0 && (
+        <p className="muted">Tác giả đã xử lý {handledCount(feedbacks)}/{feedbacks.length} góp ý</p>
+      )}
       {user ? (
         <form className="box" onSubmit={sendFeedback}>
           <div className="row">
@@ -107,7 +111,16 @@ export default function ProductDetail() {
         <p className="muted"><Link to="/login">Đăng nhập</Link> để góp ý.</p>
       )}
 
-      {feedbacks.map((f) => (
+      {feedbacks.length > 0 && (
+        <label className="row small">
+          Lọc theo trạng thái
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">Tất cả</option>
+            {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      )}
+      {feedbacks.filter((f) => !statusFilter || f.status === statusFilter).map((f) => (
         <FeedbackItem
           key={f.id}
           f={f}

@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { Redirect, router, useFocusEffect } from 'expo-router'
 import { Button, Card, ErrorView, Loading, colors, styles } from '@/components/ui'
-import type { DashboardData } from '@/lib/api'
+import { STATUS_LABELS, type DashboardData, type FeedbackStatus } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useApi } from '@/lib/use-api'
 
@@ -38,6 +38,14 @@ export default function Dashboard() {
             <Stat label="Sản phẩm" value={d.total_products} />
             <Stat label="Lượt xem" value={d.total_views} />
             <Stat label="Góp ý" value={d.total_feedbacks} />
+          </View>
+          <Text style={styles.h2}>Góp ý theo trạng thái</Text>
+          <View style={[local.stats, { flexWrap: 'wrap' }]}>
+            {(Object.keys(STATUS_LABELS) as FeedbackStatus[]).map((s) => (
+              <View key={s} style={{ width: '31%' }}>
+                <Stat label={STATUS_LABELS[s]} value={d.status_counts?.[s] ?? 0} />
+              </View>
+            ))}
           </View>
           <Button title="+ Đăng sản phẩm" onPress={() => router.push('/products/new')} />
           <Text style={styles.h2}>Sản phẩm của bạn</Text>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, type Product } from '../api'
+import { STATUS_LABELS, api, type FeedbackStatus, type Product } from '../api'
 
 type DashboardData = {
   products: Product[]
   total_products: number
   total_views: number
   total_feedbacks: number
+  status_counts: Record<FeedbackStatus, number>
 }
 
 export default function Dashboard() {
@@ -28,6 +29,12 @@ export default function Dashboard() {
         <Stat label="Sản phẩm" value={data.total_products} />
         <Stat label="Lượt xem" value={data.total_views} />
         <Stat label="Góp ý" value={data.total_feedbacks} />
+      </div>
+      <h2>Góp ý theo trạng thái</h2>
+      <div className="stats">
+        {(Object.keys(STATUS_LABELS) as FeedbackStatus[]).map((s) => (
+          <Stat key={s} label={STATUS_LABELS[s]} value={data.status_counts[s] ?? 0} />
+        ))}
       </div>
       <table>
         <thead>

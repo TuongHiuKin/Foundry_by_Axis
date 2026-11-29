@@ -39,3 +39,28 @@ test('author and tester reply to each other under a feedback', async ({ browser 
   await authorPage.close()
   await testerPage.close()
 })
+
+test('author marks a feedback as fixed', async ({ browser }) => {
+  const title = `Status target ${Date.now()}`
+  const authorPage = await browser.newPage()
+  await register(authorPage, 'Tac gia', uniqueEmail('author'))
+  await createProduct(authorPage, title, 'Can gop y')
+  const productUrl = authorPage.url()
+
+  const testerPage = await browser.newPage()
+  await register(testerPage, 'Nguoi thu', uniqueEmail('tester'))
+  await testerPage.goto(productUrl)
+  await testerPage.getByPlaceholder('Bạn thấy sản phẩm thế nào?').fill('Trang tai cham')
+  await testerPage.getByRole('button', { name: 'Gửi góp ý' }).click()
+  await expect(testerPage.locator('.status')).toHaveText('Mới')
+
+  await authorPage.reload()
+  await authorPage.getByLabel('Trạng thái góp ý của Nguoi thu').selectOption('done')
+  await expect(authorPage.getByText('Tác giả đã xử lý 1/1 góp ý')).toBeVisible()
+
+  await testerPage.reload()
+  await expect(testerPage.locator('.status')).toHaveText('Đã sửa')
+  await expect(testerPage.getByLabel('Trạng thái góp ý của Nguoi thu')).toHaveCount(0)
+  await authorPage.close()
+  await testerPage.close()
+})

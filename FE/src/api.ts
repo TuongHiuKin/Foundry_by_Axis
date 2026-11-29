@@ -39,8 +39,25 @@ export type Feedback = {
   section: string
   rating: number
   content: string
+  status: FeedbackStatus
   created_at: string
   replies: Reply[]
+}
+
+export type FeedbackStatus = 'new' | 'acknowledged' | 'in_progress' | 'done' | 'wont_do'
+
+// Tên tiếng Việt của từng trạng thái góp ý, theo đúng thứ tự xử lý.
+export const STATUS_LABELS: Record<FeedbackStatus, string> = {
+  new: 'Mới',
+  acknowledged: 'Đã ghi nhận',
+  in_progress: 'Đang làm',
+  done: 'Đã sửa',
+  wont_do: 'Không làm',
+}
+
+// Số góp ý tác giả đã xử lý (mọi trạng thái khác "Mới").
+export function handledCount(list: { status: FeedbackStatus }[]) {
+  return list.filter((f) => f.status !== 'new').length
 }
 
 export function getToken() {

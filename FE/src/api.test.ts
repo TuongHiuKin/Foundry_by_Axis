@@ -61,3 +61,17 @@ describe('api', () => {
     expect(res.id).toBe(7)
   })
 })
+
+describe('feedback status helpers', () => {
+  it('has a Vietnamese label for every status', async () => {
+    const { STATUS_LABELS } = await import('./api')
+    expect(STATUS_LABELS.done).toBe('Đã sửa')
+    expect(Object.keys(STATUS_LABELS)).toEqual(['new', 'acknowledged', 'in_progress', 'done', 'wont_do'])
+  })
+
+  it('counts every status except new as handled', async () => {
+    const { handledCount } = await import('./api')
+    expect(handledCount([{ status: 'new' }, { status: 'done' }, { status: 'wont_do' }, { status: 'in_progress' }])).toBe(3)
+    expect(handledCount([])).toBe(0)
+  })
+})
