@@ -11,3 +11,31 @@ test('user upvotes a product and can take the vote back', async ({ page }) => {
   await page.getByRole('button', { name: 'Bỏ vote' }).click()
   await expect(page.getByRole('button', { name: 'Vote', exact: true })).toHaveText('▲ 0')
 })
+
+test('author and tester reply to each other under a feedback', async ({ browser }) => {
+  const title = `Reply target ${Date.now()}`
+  const authorPage = await browser.newPage()
+  await register(authorPage, 'Tac gia', uniqueEmail('author'))
+  await createProduct(authorPage, title, 'Can gop y')
+  const productUrl = authorPage.url()
+
+  const testerPage = await browser.newPage()
+  await register(testerPage, 'Nguoi thu', uniqueEmail('tester'))
+  await testerPage.goto(productUrl)
+  await testerPage.getByPlaceholder('Bạn thấy sản phẩm thế nào?').fill('Nut dang nhap kho thay')
+  await testerPage.getByRole('button', { name: 'Gửi góp ý' }).click()
+  await expect(testerPage.getByText('Nut dang nhap kho thay')).toBeVisible()
+
+  await authorPage.reload()
+  await authorPage.getByLabel('Trả lời góp ý của Nguoi thu').fill('Cam on, minh se doi mau nut')
+  await authorPage.getByRole('button', { name: 'Trả lời' }).click()
+  await expect(authorPage.getByText('Cam on, minh se doi mau nut')).toBeVisible()
+  await expect(authorPage.getByText('Tác giả', { exact: true })).toBeVisible()
+
+  await testerPage.reload()
+  await testerPage.getByLabel('Trả lời góp ý của Nguoi thu').fill('Mau cam la on')
+  await testerPage.getByRole('button', { name: 'Trả lời' }).click()
+  await expect(testerPage.getByText('Mau cam la on')).toBeVisible()
+  await authorPage.close()
+  await testerPage.close()
+})

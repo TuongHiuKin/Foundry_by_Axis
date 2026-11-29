@@ -59,6 +59,7 @@ func setupRoutes(r *gin.Engine) {
 	// Góp ý
 	api.GET("/products/:id/feedbacks", listFeedbacks)
 	api.POST("/products/:id/feedbacks", requireLogin, createFeedback)
+	api.POST("/feedbacks/:id/replies", requireLogin, createReply)
 
 	// Báo cáo vi phạm
 	api.POST("/reports", requireLogin, createReport)

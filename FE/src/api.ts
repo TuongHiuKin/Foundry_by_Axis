@@ -21,13 +21,26 @@ export type Product = {
   created_at: string
 }
 
+export type Reply = {
+  id: number
+  feedback_id: number
+  user_id: number
+  user_name: string
+  is_author: boolean // người trả lời là tác giả sản phẩm
+  content: string
+  created_at: string
+}
+
 export type Feedback = {
   id: number
+  product_id: number
+  user_id: number
   user_name: string
   section: string
   rating: number
   content: string
   created_at: string
+  replies: Reply[]
 }
 
 export function getToken() {

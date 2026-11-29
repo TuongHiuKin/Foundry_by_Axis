@@ -98,3 +98,11 @@ td button { margin-right: 6px; }
 .vote:hover { border-color: var(--primary); color: var(--primary); }
 .vote.voted { background: var(--primary); border-color: var(--primary); color: white; }
 .vote:disabled { opacity: .6; cursor: default; }
+
+.replies { display: flex; flex-direction: column; gap: 8px; margin-left: 16px; padding-left: 12px; border-left: 2px solid var(--border); }
+.reply p { margin: 4px 0 0; }
+.reply-author { border-left: 2px solid var(--primary); margin-left: -14px; padding-left: 12px; }
+.badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #fff3ee; color: var(--primary); }
+.reply-form { display: flex; gap: 8px; }
+.reply-form input { flex: 1; }
+.feedback p { margin: 0; }

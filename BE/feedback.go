@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -15,6 +16,18 @@ type Feedback struct {
 	Rating    int       `json:"rating"`
 	Content   string    `json:"content"`
 	CreatedAt time.Time `json:"created_at"`
+	Replies   []Reply   `json:"replies"`
+}
+
+// Reply là một câu trả lời trong cuộc hội thoại dưới góp ý.
+type Reply struct {
+	ID         int64     `json:"id"`
+	FeedbackID int64     `json:"feedback_id"`
+	UserID     int64     `json:"user_id"`
+	UserName   string    `json:"user_name"`
+	IsAuthor   bool      `json:"is_author"` // người trả lời là tác giả sản phẩm
+	Content    string    `json:"content"`
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 // GET /api/products/:id/feedbacks
@@ -35,7 +48,7 @@ func listFeedbacks(c *gin.Context) {
 
 	list := []Feedback{}
 	for rows.Next() {
-		var f Feedback
+		f := Feedback{Replies: []Reply{}}
 		if err := rows.Scan(&f.ID, &f.ProductID, &f.UserID, &f.UserName, &f.Section,
 			&f.Rating, &f.Content, &f.CreatedAt); err != nil {
 			serverError(c, err)
@@ -43,7 +56,45 @@ func listFeedbacks(c *gin.Context) {
 		}
 		list = append(list, f)
 	}
+	rows.Close()
+
+	if err := attachReplies(c, id, list); err != nil {
+		serverError(c, err)
+		return
+	}
 	c.JSON(200, list)
+}
+
+// attachReplies lấy mọi câu trả lời của các góp ý thuộc sản phẩm và gắn vào từng góp ý.
+func attachReplies(c *gin.Context, productID int64, list []Feedback) error {
+	rows, err := db.Query(c,
+		`SELECT r.id, r.feedback_id, r.user_id, u.name, r.user_id = p.author_id, r.content, r.created_at
+		 FROM feedback_replies r
+		 JOIN feedbacks f ON f.id = r.feedback_id
+		 JOIN products p ON p.id = f.product_id
+		 JOIN users u ON u.id = r.user_id
+		 WHERE f.product_id = $1
+		 ORDER BY r.created_at, r.id`, productID)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	index := map[int64]int{} // id góp ý -> vị trí trong list
+	for i, f := range list {
+		index[f.ID] = i
+	}
+	for rows.Next() {
+		var r Reply
+		if err := rows.Scan(&r.ID, &r.FeedbackID, &r.UserID, &r.UserName, &r.IsAuthor,
+			&r.Content, &r.CreatedAt); err != nil {
+			return err
+		}
+		if i, ok := index[r.FeedbackID]; ok {
+			list[i].Replies = append(list[i].Replies, r)
+		}
+	}
+	return rows.Err()
 }
 
 type feedbackInput struct {
@@ -92,4 +143,51 @@ func createFeedback(c *gin.Context) {
 		return
 	}
 	c.JSON(201, gin.H{"ok": true})
+}
+
+type replyInput struct {
+	Content string `json:"content"`
+}
+
+// POST /api/feedbacks/:id/replies: tác giả sản phẩm và người viết góp ý trả lời qua lại.
+func createReply(c *gin.Context) {
+	id, ok := idParam(c)
+	if !ok {
+		return
+	}
+	var in replyInput
+	_ = c.ShouldBindJSON(&in)
+	in.Content = strings.TrimSpace(in.Content)
+	if in.Content == "" || len([]rune(in.Content)) > 2000 {
+		c.JSON(400, gin.H{"error": "Câu trả lời không được để trống và tối đa 2000 ký tự"})
+		return
+	}
+
+	var feedbackUserID, authorID int64
+	err := db.QueryRow(c,
+		`SELECT f.user_id, p.author_id FROM feedbacks f JOIN products p ON p.id = f.product_id
+		 WHERE f.id = $1`, id).Scan(&feedbackUserID, &authorID)
+	if err != nil {
+		c.JSON(404, gin.H{"error": "Không tìm thấy góp ý"})
+		return
+	}
+	userID := currentUserID(c)
+	if userID != feedbackUserID && userID != authorID {
+		c.JSON(403, gin.H{"error": "Chỉ tác giả sản phẩm và người viết góp ý mới được trả lời"})
+		return
+	}
+	if tooMany(c, 30, "Bạn trả lời quá nhanh, nghỉ một chút nhé",
+		`SELECT COUNT(*) FROM feedback_replies WHERE user_id = $1 AND created_at > now() - interval '1 hour'`,
+		userID) {
+		return
+	}
+
+	var replyID int64
+	if err := db.QueryRow(c,
+		`INSERT INTO feedback_replies (feedback_id, user_id, content) VALUES ($1, $2, $3) RETURNING id`,
+		id, userID, in.Content).Scan(&replyID); err != nil {
+		serverError(c, err)
+		return
+	}
+	c.JSON(201, gin.H{"id": replyID})
 }

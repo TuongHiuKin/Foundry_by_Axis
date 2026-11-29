@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, post, type Feedback, type Product } from '../api'
 import { useAuth } from '../auth'
 import VoteButton from './VoteButton'
+import FeedbackItem from './FeedbackItem'
 
 const SECTIONS = ['chung', 'giao diện', 'tính năng', 'hiệu năng', 'lỗi']
 
@@ -107,14 +108,13 @@ export default function ProductDetail() {
       )}
 
       {feedbacks.map((f) => (
-        <div key={f.id} className="box feedback">
-          <div className="row between">
-            <strong>{f.user_name}</strong>
-            <span className="muted small">{'★'.repeat(f.rating)} · {f.section}</span>
-          </div>
-          <p className="pre">{f.content}</p>
-          {user && <button className="link small" onClick={() => report({ feedback_id: f.id })}>Báo cáo góp ý này</button>}
-        </div>
+        <FeedbackItem
+          key={f.id}
+          f={f}
+          productAuthorId={product.author_id}
+          onChanged={loadFeedbacks}
+          onReport={() => report({ feedback_id: f.id })}
+        />
       ))}
     </div>
   )

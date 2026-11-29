@@ -1,10 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import AuthForm from '@/components/auth-form'
 import FeedbackForm from '@/components/feedback-form'
+import FeedbackItem from '@/components/feedback-item'
 import ProductCard from '@/components/product-card'
 import VoteButton from '@/components/vote-button'
 import { AuthContext, type AuthState } from '@/lib/auth'
-import type { Product } from '@/lib/api'
+import type { Feedback, Product } from '@/lib/api'
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) }
 jest.mock('expo-router', () => ({
@@ -148,5 +149,48 @@ describe('VoteButton', () => {
     await fireEvent.press(screen.getByLabelText('Vote'))
     expect(mockRouter.push).toHaveBeenCalledWith('/login')
     expect(mockFetch).not.toHaveBeenCalled()
+  })
+})
+
+const feedback: Feedback = {
+  id: 5,
+  product_id: 7,
+  user_id: 3,
+  user_name: 'Minh',
+  section: 'giao diện',
+  rating: 4,
+  content: 'Nút đăng nhập hơi khó thấy',
+  created_at: '2026-11-02T00:00:00Z',
+  replies: [
+    { id: 1, feedback_id: 5, user_id: 2, user_name: 'Lan', is_author: true, content: 'Cảm ơn bạn', created_at: '2026-11-02T01:00:00Z' },
+  ],
+}
+
+describe('FeedbackItem', () => {
+  it('shows replies with the author badge', async () => {
+    await withAuth(<FeedbackItem f={feedback} productAuthorId={2} onChanged={jest.fn()} onReport={jest.fn()} />)
+    expect(screen.getByText('Cảm ơn bạn')).toBeTruthy()
+    expect(screen.getByText('Lan · Tác giả')).toBeTruthy()
+    expect(screen.queryByLabelText('Trả lời góp ý của Minh')).toBeNull()
+  })
+
+  it('lets the feedback writer reply', async () => {
+    mockFetch.mockReturnValueOnce(reply(201, { id: 2 }))
+    const onChanged = jest.fn()
+    await withAuth(<FeedbackItem f={feedback} productAuthorId={2} onChanged={onChanged} onReport={jest.fn()} />, {
+      user: { id: 3, email: 'm@b.vn', name: 'Minh', role: 'user' },
+    })
+    await fireEvent.changeText(screen.getByLabelText('Trả lời góp ý của Minh'), 'Đổi màu cam nhé')
+    await fireEvent.press(screen.getByText('Trả lời'))
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(mockFetch.mock.calls[0][0]).toMatch(/\/feedbacks\/5\/replies$/)
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({ content: 'Đổi màu cam nhé' })
+  })
+
+  it('hides the reply box from other users', async () => {
+    await withAuth(<FeedbackItem f={feedback} productAuthorId={2} onChanged={jest.fn()} onReport={jest.fn()} />, {
+      user: { id: 9, email: 'x@b.vn', name: 'X', role: 'user' },
+    })
+    expect(screen.queryByLabelText('Trả lời góp ý của Minh')).toBeNull()
   })
 })

@@ -60,3 +60,13 @@ CREATE TABLE IF NOT EXISTS votes (
     PRIMARY KEY (user_id, product_id)
 );
 CREATE INDEX IF NOT EXISTS idx_votes_product ON votes (product_id);
+
+-- Trả lời qua lại dưới một góp ý: chỉ tác giả sản phẩm và người viết góp ý được trả lời.
+CREATE TABLE IF NOT EXISTS feedback_replies (
+    id          BIGSERIAL PRIMARY KEY,
+    feedback_id BIGINT NOT NULL REFERENCES feedbacks(id) ON DELETE CASCADE,
+    user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content     TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_replies_feedback ON feedback_replies (feedback_id, created_at);

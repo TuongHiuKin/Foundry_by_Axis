@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react'
-import { Alert, Image, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native'
+import { Alert, Image, Linking, Platform, ScrollView, Text, View } from 'react-native'
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import FeedbackForm from '@/components/feedback-form'
+import FeedbackItem from '@/components/feedback-item'
 import ReportBox, { type ReportTarget } from '@/components/report-box'
 import VoteButton from '@/components/vote-button'
 import { Button, Card, ErrorView, Loading, colors, styles } from '@/components/ui'
@@ -105,18 +106,13 @@ export default function ProductDetail() {
       {feedbacks.error ? <Text style={styles.error}>{feedbacks.error}</Text> : null}
       {!feedbacks.loading && list.length === 0 && <Text style={styles.muted}>Chưa có góp ý nào. Hãy là người đầu tiên!</Text>}
       {list.map((f) => (
-        <Card key={f.id}>
-          <View style={[styles.row, styles.between]}>
-            <Text style={{ fontWeight: '700', color: colors.text }}>{f.user_name}</Text>
-            <Text style={[styles.muted, styles.small]}>{'★'.repeat(f.rating)} · {f.section}</Text>
-          </View>
-          <Text style={styles.text}>{f.content}</Text>
-          {user && (
-            <Pressable accessibilityRole="button" onPress={() => setReportTarget({ feedback_id: f.id })} hitSlop={8}>
-              <Text style={[styles.small, { color: colors.muted, textDecorationLine: 'underline' }]}>Báo cáo góp ý này</Text>
-            </Pressable>
-          )}
-        </Card>
+        <FeedbackItem
+          key={f.id}
+          f={f}
+          productAuthorId={p.author_id}
+          onChanged={feedbacks.reload}
+          onReport={() => setReportTarget({ feedback_id: f.id })}
+        />
       ))}
     </ScrollView>
   )
