@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { STATUS_LABELS, api, post, type Feedback, type FeedbackStatus } from '../api'
 import { useAuth } from '../auth'
+import Badges from './Badges'
 
 type Props = {
   f: Feedback
@@ -52,6 +53,7 @@ export default function FeedbackItem({ f, productAuthorId, onChanged, onReport }
       <div className="row between">
         <div className="row">
           <Link to={`/u/${f.user_id}`}><strong>{f.user_name}</strong></Link>
+          <Badges list={f.user_badges} />
           <span className={`status status-${f.status}`}>{STATUS_LABELS[f.status]}</span>
         </div>
         <span className="muted small">{'★'.repeat(f.rating)} · {f.section}</span>

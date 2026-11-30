@@ -47,6 +47,7 @@ func TestAdminHideAndUnhideProduct(t *testing.T) {
 	author := registerUser(t, r, "author@test.com", "Author")
 	admin := registerUser(t, r, "admin@test.com", "Admin")
 	id := newProduct(t, r, author, "P", "")
+	exemptAll(t)
 
 	doJSON(t, r, "POST", fmt.Sprintf("/api/admin/products/%d/hide", id), admin, nil)
 	if _, list := doList(t, r, "GET", "/api/products", ""); len(list) != 0 {

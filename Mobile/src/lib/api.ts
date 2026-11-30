@@ -44,6 +44,7 @@ export type Feedback = {
   status: FeedbackStatus
   created_at: string
   replies: Reply[]
+  user_badges: Badge[]
 }
 
 export type FeedbackStatus = 'new' | 'acknowledged' | 'in_progress' | 'done' | 'wont_do'
@@ -68,11 +69,15 @@ export type DashboardData = {
   total_views: number
   total_feedbacks: number
   status_counts: Record<FeedbackStatus, number>
+  given_feedbacks: number
+  needed_feedbacks: number
+  unlocked: boolean
+  suggestions: Product[]
 }
 
 export type Notification = {
   id: number
-  type: 'feedback' | 'reply' | 'status' | 'hidden'
+  type: 'feedback' | 'reply' | 'status' | 'hidden' | 'mission'
   message: string
   link: string // đường dẫn trên web, ví dụ /products/5
   is_read: boolean
@@ -97,6 +102,43 @@ export type Profile = {
   products: Product[]
   feedback_count: number
   fixed_feedback_count: number
+  points: number
+  badges: Badge[]
+}
+
+// Một phiên bản trong nhật ký cập nhật (giống web).
+export type Version = {
+  id: number
+  version: string
+  notes: string
+  created_at: string
+  feedbacks: { id: number; user_id: number; user_name: string; content: string }[]
+  avg_rating: number
+  feedback_count: number
+}
+
+export type Badge = { code: 'active' | 'sharp_eye' | 'top3_week'; label: string }
+
+export type WeekLeaderboard = {
+  week: string
+  starts_at: string
+  ends_at: string
+  prev_week: string
+  next_week: string
+  is_current: boolean
+  items: { rank: number; week_votes: number; votes_hidden: boolean; product: Product }[]
+}
+
+export type Contributor = { user_id: number; name: string; points: number; feedback_count: number; badges: Badge[] }
+
+// Nhiệm vụ dùng thử (giống web). Tác giả đặt nhiệm vụ trên web.
+export type Mission = {
+  id: number
+  position: number
+  title: string
+  question: string
+  answer_count: number
+  my_answer: string
 }
 
 export type AuthResponse = { token: string; user: User }

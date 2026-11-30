@@ -4,6 +4,8 @@ import { STATUS_LABELS, api, handledCount, post, type Feedback, type Product } f
 import { useAuth } from '../auth'
 import VoteButton from './VoteButton'
 import FeedbackItem from './FeedbackItem'
+import Changelog from './Changelog'
+import Missions from './Missions'
 
 const SECTIONS = ['chung', 'giao diện', 'tính năng', 'hiệu năng', 'lỗi']
 
@@ -77,6 +79,10 @@ export default function ProductDetail() {
         </p>
         {product.image_url && <img className="media-main" src={product.image_url} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />}
         <p className="prose">{product.description}</p>
+
+        <Missions productId={product.id} isOwner={!!isOwner} />
+
+        <Changelog productId={product.id} isOwner={!!isOwner} feedbacks={feedbacks} onChanged={loadFeedbacks} />
 
         <section className="feedbacks">
           <h2>Góp ý ({feedbacks.length})</h2>

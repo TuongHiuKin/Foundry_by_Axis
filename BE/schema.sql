@@ -79,7 +79,7 @@ ALTER TABLE feedbacks ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new
 CREATE TABLE IF NOT EXISTS notifications (
     id         BIGSERIAL PRIMARY KEY,
     user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    type       TEXT NOT NULL,              -- 'feedback', 'reply', 'status', 'hidden'
+    type       TEXT NOT NULL,              -- 'feedback', 'reply', 'status', 'hidden', 'mission'
     message    TEXT NOT NULL,
     link       TEXT NOT NULL DEFAULT '',   -- đường dẫn trên web, ví dụ /products/5
     is_read    BOOLEAN NOT NULL DEFAULT false,
@@ -90,3 +90,43 @@ CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, is_
 -- Hồ sơ công khai. Ảnh đại diện là link (thường là Google Drive của chính người dùng), Foundry không lưu file.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT '';
+
+-- Changelog: tác giả đăng phiên bản mới và gắn các góp ý đã được sửa trong bản đó.
+CREATE TABLE IF NOT EXISTS product_versions (
+    id         BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    version    TEXT NOT NULL,              -- ví dụ "v1.1"
+    notes      TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_product_versions_product ON product_versions (product_id, created_at);
+CREATE TABLE IF NOT EXISTS version_feedbacks (
+    version_id  BIGINT NOT NULL REFERENCES product_versions(id) ON DELETE CASCADE,
+    feedback_id BIGINT NOT NULL REFERENCES feedbacks(id) ON DELETE CASCADE,
+    PRIMARY KEY (version_id, feedback_id)
+);
+
+-- Góp ý đổi góp ý: sản phẩm chỉ lên trang chủ khi tác giả đã góp ý cho 3 sản phẩm của người khác.
+-- Sản phẩm đăng trước khi có luật này được miễn: thêm cột với mặc định true (các dòng cũ nhận true),
+-- rồi đổi mặc định sang false cho sản phẩm mới. Chạy lại nhiều lần vẫn an toàn.
+ALTER TABLE products ADD COLUMN IF NOT EXISTS feedback_rule_exempt BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE products ALTER COLUMN feedback_rule_exempt SET DEFAULT false;
+
+-- Nhiệm vụ dùng thử: tác giả đặt tối đa 3 việc cụ thể cho người thử làm và trả lời.
+CREATE TABLE IF NOT EXISTS product_missions (
+    id         BIGSERIAL PRIMARY KEY,
+    product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    position   INT    NOT NULL,              -- 1, 2, 3
+    title      TEXT   NOT NULL,
+    question   TEXT   NOT NULL DEFAULT '',   -- câu hỏi sau khi làm xong
+    UNIQUE (product_id, position)
+);
+
+-- Mỗi người trả lời mỗi nhiệm vụ một lần; gửi lại thì cập nhật câu trả lời.
+CREATE TABLE IF NOT EXISTS mission_answers (
+    mission_id BIGINT NOT NULL REFERENCES product_missions(id) ON DELETE CASCADE,
+    user_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    answer     TEXT   NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (mission_id, user_id)
+);

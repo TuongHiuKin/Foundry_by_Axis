@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Pressable, Text, TextInput, View } from 'react-native'
+import Badges from '@/components/badges'
 import { STATUS_LABELS, api, post, type Feedback, type FeedbackStatus } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { Button, Card, Chip, colors, styles } from './ui'
@@ -51,7 +52,10 @@ export default function FeedbackItem({ f, productAuthorId, onChanged, onReport }
   return (
     <Card>
       <View style={[styles.row, styles.between]}>
-        <Text style={{ fontWeight: '700', color: colors.text }}>{f.user_name}</Text>
+        <View style={[styles.row, { gap: 6 }]}>
+          <Text style={{ fontWeight: '700', color: colors.text }}>{f.user_name}</Text>
+          <Badges list={f.user_badges} />
+        </View>
         <Text style={[styles.muted, styles.small]}>{'★'.repeat(f.rating)} · {f.section}</Text>
       </View>
       <Text

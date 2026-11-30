@@ -19,6 +19,8 @@ type Feedback struct {
 	Status    string    `json:"status"`
 	CreatedAt time.Time `json:"created_at"`
 	Replies   []Reply   `json:"replies"`
+	// Huy hiệu của người viết góp ý, hiện nhỏ cạnh tên.
+	UserBadges []Badge `json:"user_badges"`
 }
 
 // Reply là một câu trả lời trong cuộc hội thoại dưới góp ý.
@@ -75,7 +77,27 @@ func listFeedbacks(c *gin.Context) {
 		serverError(c, err)
 		return
 	}
+	if err := attachBadges(c, list); err != nil {
+		serverError(c, err)
+		return
+	}
 	c.JSON(200, list)
+}
+
+// attachBadges gắn huy hiệu của người viết vào từng góp ý.
+func attachBadges(c *gin.Context, list []Feedback) error {
+	ids := []int64{}
+	for _, f := range list {
+		ids = append(ids, f.UserID)
+	}
+	stats, err := statsFor(c, ids)
+	if err != nil {
+		return err
+	}
+	for i := range list {
+		list[i].UserBadges = stats[list[i].UserID].badges()
+	}
+	return nil
 }
 
 // attachReplies lấy mọi câu trả lời của các góp ý thuộc sản phẩm và gắn vào từng góp ý.

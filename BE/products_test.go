@@ -18,6 +18,7 @@ func TestListProductsSearchAndTag(t *testing.T) {
 	token := registerUser(t, r, "a@test.com", "A")
 	newProduct(t, r, token, "Game Thanh Giong", "game,web")
 	newProduct(t, r, token, "AI Notes", "ai")
+	exemptAll(t)
 
 	_, all := doList(t, r, "GET", "/api/products", "")
 	if len(all) != 2 {

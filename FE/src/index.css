@@ -350,3 +350,30 @@ td button { margin-right: 6px; }
 .profile-head { display: flex; gap: 20px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
 .avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(139, 92, 246, .3); }
 .avatar-placeholder { display: flex; align-items: center; justify-content: center; background: var(--gradient); color: #fff; font-size: 40px; font-weight: 800; }
+
+/* Nhật ký cập nhật */
+.changelog { margin: 28px 0; display: grid; gap: 12px; }
+.versions { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.version { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; }
+.rating-bar { height: 6px; border-radius: 6px; background: var(--primary-soft); overflow: hidden; }
+.rating-bar span { display: block; height: 100%; background: var(--gradient); }
+.fixed { margin: 0; padding-left: 4px; list-style: none; display: grid; gap: 4px; }
+.pick { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+
+/* Bảng xếp hạng */
+.board { display: grid; gap: 14px; margin-top: 20px; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rank-item { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 16px; box-shadow: var(--shadow); }
+.rank { font-size: 22px; min-width: 36px; text-align: center; font-weight: 700; color: var(--muted); }
+.rank-title { flex: 1; min-width: 0; display: flex; flex-direction: column; color: inherit; }
+.rank-votes { font-weight: 700; color: var(--primary); white-space: nowrap; }
+.points { font-weight: 700; color: var(--violet); }
+.unlock { border-color: rgba(139, 92, 246, .35); background: var(--violet-soft); margin: 16px 0; }
+.unlock ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* Nhiệm vụ dùng thử */
+.missions { margin: 28px 0; display: grid; gap: 12px; }
+.mission { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; }
+.mission form input { flex: 1; }
+.mission-edit { display: grid; gap: 6px; grid-template-columns: 1fr 1.4fr; }
+@media (max-width: 640px) { .mission-edit { grid-template-columns: 1fr; } }

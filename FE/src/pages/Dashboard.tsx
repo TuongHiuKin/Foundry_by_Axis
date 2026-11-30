@@ -9,6 +9,10 @@ type DashboardData = {
   total_views: number
   total_feedbacks: number
   status_counts: Record<FeedbackStatus, number>
+  given_feedbacks: number // số sản phẩm của người khác tôi đã góp ý
+  needed_feedbacks: number
+  unlocked: boolean // sản phẩm của tôi đã được lên trang chủ
+  suggestions: Product[] // sản phẩm ít góp ý nhất để tôi góp ý
 }
 
 export default function Dashboard() {
@@ -26,6 +30,23 @@ export default function Dashboard() {
         <h1>Dashboard tác giả</h1>
         <Link to="/products/new" className="btn">+ Đăng sản phẩm</Link>
       </div>
+      {!data.unlocked && (
+        <div className="box unlock">
+          <b>
+            Bạn đã góp ý {data.given_feedbacks}/{data.needed_feedbacks} sản phẩm để sản phẩm của bạn lên trang chủ
+          </b>
+          <p className="muted small">Trong lúc chờ, sản phẩm vẫn mở được bằng link và tìm thấy khi tìm theo tên.</p>
+          {data.suggestions.length > 0 && (
+            <ul className="small">
+              {data.suggestions.map((p) => (
+                <li key={p.id}>
+                  <Link to={`/products/${p.id}`}>{p.title}</Link> <span className="muted">· {p.feedback_count} góp ý</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <div className="stats">
         <Stat label="Sản phẩm" value={data.total_products} />
         <Stat label="Lượt xem" value={data.total_views} />
