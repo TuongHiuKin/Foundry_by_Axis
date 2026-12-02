@@ -30,13 +30,14 @@ func newTestServer(t *testing.T) *gin.Engine {
 	connectOnce.Do(func() { connectDB(url) })
 
 	_, err := db.Exec(context.Background(),
-		`TRUNCATE mission_answers, product_missions, version_feedbacks, product_versions, notifications, feedback_replies, votes, reports, feedbacks, products, users RESTART IDENTITY CASCADE`)
+		`TRUNCATE ai_summaries, mission_answers, product_missions, version_feedbacks, product_versions, notifications, feedback_replies, votes, reports, feedbacks, products, users RESTART IDENTITY CASCADE`)
 	if err != nil {
 		t.Fatalf("không xoá được dữ liệu test: %v", err)
 	}
 
 	jwtSecret = []byte("test-secret")
 	adminEmail = "admin@test.com"
+	aiBaseURL, aiAPIKey = "", "" // mặc định tắt AI; test nào cần thì tự bật dịch vụ AI giả
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
 	setupRoutes(r)

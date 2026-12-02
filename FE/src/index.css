@@ -377,3 +377,17 @@ td button { margin-right: 6px; }
 .mission form input { flex: 1; }
 .mission-edit { display: grid; gap: 6px; grid-template-columns: 1fr 1.4fr; }
 @media (max-width: 640px) { .mission-edit { grid-template-columns: 1fr; } }
+
+/* AI tóm tắt góp ý */
+.ai-summary { margin: 28px 0; display: grid; gap: 12px; }
+.ai-groups { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.ai-group { background: var(--card); border: 1px solid var(--border); border-left-width: 4px; border-radius: 14px; padding: 12px 14px; }
+.ai-group ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.ai-group.good { border-left-color: #16a34a; }
+.ai-group.bad { border-left-color: var(--danger); }
+.ai-group.todo { border-left-color: var(--primary); }
+
+/* Huy hiệu nhúng */
+.embed-code { display: grid; gap: 6px; }
+.embed textarea { min-height: 0; font-family: ui-monospace, monospace; font-size: 12px; }
+.embed img { align-self: flex-start; }

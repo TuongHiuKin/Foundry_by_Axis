@@ -130,3 +130,14 @@ CREATE TABLE IF NOT EXISTS mission_answers (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (mission_id, user_id)
 );
+
+-- Bản tóm tắt góp ý bằng AI, mỗi sản phẩm giữ 1 bản mới nhất (làm bộ nhớ đệm).
+-- feedback_count: số góp ý lúc tóm tắt, dùng để biết có góp ý mới chưa (chưa có thì không gọi AI lại).
+CREATE TABLE IF NOT EXISTS ai_summaries (
+    product_id     BIGINT PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
+    strengths      TEXT[] NOT NULL DEFAULT '{}',
+    weaknesses     TEXT[] NOT NULL DEFAULT '{}',
+    suggestions    TEXT[] NOT NULL DEFAULT '{}',
+    feedback_count INT    NOT NULL DEFAULT 0,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);

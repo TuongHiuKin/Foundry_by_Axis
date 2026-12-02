@@ -6,6 +6,8 @@ import VoteButton from './VoteButton'
 import FeedbackItem from './FeedbackItem'
 import Changelog from './Changelog'
 import Missions from './Missions'
+import AISummary from './AISummary'
+import EmbedBadge from './EmbedBadge'
 
 const SECTIONS = ['chung', 'giao diện', 'tính năng', 'hiệu năng', 'lỗi']
 
@@ -81,6 +83,8 @@ export default function ProductDetail() {
         <p className="prose">{product.description}</p>
 
         <Missions productId={product.id} isOwner={!!isOwner} />
+
+        <AISummary productId={product.id} isOwner={!!isOwner} feedbackCount={feedbacks.length} />
 
         <Changelog productId={product.id} isOwner={!!isOwner} feedbacks={feedbacks} onChanged={loadFeedbacks} />
 
@@ -159,6 +163,7 @@ export default function ProductDetail() {
             <button className="btn-ghost danger" onClick={remove}>Xoá</button>
           </div>
         )}
+        {isOwner && <EmbedBadge productId={product.id} />}
         {user && !isOwner && (
           <div className="panel">
             <h4>Báo cáo</h4>
