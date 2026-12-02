@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, post } from './api'
+import { api, badgeSnippets, post } from './api'
 
 // localStorage giả lập (Vitest chạy trong Node, không có trình duyệt).
 function fakeStorage(initial: Record<string, string> = {}) {
@@ -88,5 +88,17 @@ describe('driveImageUrl', () => {
     const { driveImageUrl } = await import('./api')
     expect(driveImageUrl(' https://i.imgur.com/a.png ')).toBe('https://i.imgur.com/a.png')
     expect(driveImageUrl('')).toBe('')
+  })
+})
+
+describe('badgeSnippets', () => {
+  it('tạo mã nhúng Markdown và HTML trỏ về trang sản phẩm', () => {
+    const s = badgeSnippets('https://foundry.example', 7)
+    expect(s.img).toBe('https://foundry.example/api/products/7/badge.svg')
+    expect(s.markdown).toBe(
+      '[![Featured on Foundry](https://foundry.example/api/products/7/badge.svg)](https://foundry.example/products/7)',
+    )
+    expect(s.html).toContain('href="https://foundry.example/products/7"')
+    expect(s.html).toContain('src="https://foundry.example/api/products/7/badge.svg"')
   })
 })

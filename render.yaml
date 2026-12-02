@@ -13,3 +13,9 @@ services:
         sync: false # email sẽ thành admin khi đăng ký
       - key: JWT_SECRET
         generateValue: true # Render tự tạo chuỗi bí mật ngẫu nhiên
+      - key: AI_BASE_URL
+        sync: false # địa chỉ dịch vụ AI (…/v1), bỏ trống để tắt tóm tắt AI
+      - key: AI_API_KEY
+        sync: false # khoá API của dịch vụ AI, chỉ nằm trên server
+      - key: AI_MODEL
+        sync: false # tên model, ví dụ deepseek-chat

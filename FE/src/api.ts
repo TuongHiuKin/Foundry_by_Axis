@@ -161,3 +161,30 @@ export type MissionAnswer = {
   answer: string
   created_at: string
 }
+
+// Bản tóm tắt góp ý bằng AI (lưu sẵn trên server).
+export type AISummary = {
+  strengths: string[]
+  weaknesses: string[]
+  suggestions: string[]
+  feedback_count: number // số góp ý lúc tóm tắt
+  created_at: string
+}
+
+export type AISummaryState = {
+  enabled: boolean // server đã cấu hình dịch vụ AI chưa
+  current_feedback_count: number
+  summary: AISummary | null
+}
+
+// Đoạn mã nhúng huy hiệu "Featured on Foundry" vào README (Markdown) hoặc web/CV (HTML).
+// origin là địa chỉ trang Foundry, ví dụ https://foundry.onrender.com
+export function badgeSnippets(origin: string, productId: number) {
+  const img = `${origin}/api/products/${productId}/badge.svg`
+  const page = `${origin}/products/${productId}`
+  return {
+    img,
+    markdown: `[![Featured on Foundry](${img})](${page})`,
+    html: `<a href="${page}" target="_blank" rel="noopener"><img src="${img}" alt="Featured on Foundry" height="20"></a>`,
+  }
+}

@@ -16,6 +16,12 @@ func main() {
 	databaseURL := mustEnv("DATABASE_URL")
 	jwtSecret = []byte(mustEnv("JWT_SECRET"))
 	adminEmail = os.Getenv("ADMIN_EMAIL") // ai đăng ký bằng email này sẽ là admin
+	// Tóm tắt góp ý bằng AI (không bắt buộc, xem aisummary.go).
+	aiBaseURL = os.Getenv("AI_BASE_URL")
+	aiAPIKey = os.Getenv("AI_API_KEY")
+	if m := os.Getenv("AI_MODEL"); m != "" {
+		aiModel = m
+	}
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -61,6 +67,11 @@ func setupRoutes(r *gin.Engine) {
 	api.POST("/products/:id/feedbacks", requireLogin, createFeedback)
 	api.POST("/feedbacks/:id/replies", requireLogin, createReply)
 	api.PUT("/feedbacks/:id/status", requireLogin, updateFeedbackStatus)
+
+	// Huy hiệu nhúng "Featured on Foundry" và tóm tắt góp ý bằng AI
+	api.GET("/products/:id/badge.svg", productBadge)
+	api.GET("/products/:id/ai-summary", getAISummary)
+	api.POST("/products/:id/ai-summary", requireLogin, createAISummary)
 
 	// Nhật ký cập nhật (changelog)
 	api.GET("/products/:id/versions", listVersions)
