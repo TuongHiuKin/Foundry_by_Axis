@@ -273,6 +273,9 @@ label.row select { width: auto; }
 }
 .auth, .form { position: relative; overflow: hidden; margin: 24px auto; padding: clamp(22px, 4vw, 38px); gap: 14px; box-shadow: 0 22px 65px rgba(49, 92, 245, .12); }
 .auth { max-width: 520px; }
+.auth .divider { display: flex; align-items: center; gap: 12px; margin: 0; }
+.auth .divider::before, .auth .divider::after { content: ""; flex: 1; height: 1px; background: #E2E8F0; }
+.google-btn { display: flex; justify-content: center; min-height: 44px; }
 .form { max-width: 760px; }
 .auth::before, .form::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, #315CF5, #8B5CF6, #C4B5FD); }
 

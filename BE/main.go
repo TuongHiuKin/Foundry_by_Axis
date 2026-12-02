@@ -22,6 +22,7 @@ func main() {
 	if m := os.Getenv("AI_MODEL"); m != "" {
 		aiModel = m
 	}
+	googleClientID = os.Getenv("GOOGLE_CLIENT_ID") // bỏ trống thì tắt đăng nhập Google
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -53,6 +54,8 @@ func setupRoutes(r *gin.Engine) {
 	api.POST("/auth/register", register)
 	api.POST("/auth/login", login)
 	api.GET("/auth/me", requireLogin, me)
+	api.GET("/auth/google/config", googleConfig)
+	api.POST("/auth/google", googleLogin)
 
 	// Sản phẩm: ai cũng xem được, phải đăng nhập mới đăng/sửa/xoá
 	api.GET("/products", optionalLogin, listProducts)

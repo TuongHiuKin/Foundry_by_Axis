@@ -19,3 +19,5 @@ services:
         sync: false # khoá API của dịch vụ AI, chỉ nằm trên server
       - key: AI_MODEL
         sync: false # tên model, ví dụ deepseek-chat
+      - key: GOOGLE_CLIENT_ID
+        sync: false # client ID Google OAuth (…apps.googleusercontent.com), bỏ trống để ẩn nút Google
