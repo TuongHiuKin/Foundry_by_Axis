@@ -19,6 +19,7 @@ description: Docker build and free deployment of Foundry to Render (Go server + 
 | `AI_BASE_URL` | owner (optional) | OpenAI-compatible base URL ending in `/v1`; empty → AI summary off |
 | `AI_API_KEY` | owner (optional) | sent as `Bearer`, server-side only |
 | `AI_MODEL` | owner (optional) | default `deepseek-chat` |
+| `GOOGLE_CLIENT_ID` | owner (optional) | Google OAuth web client ID; JS origin must include the Render URL |
 
 ## Local image check
 `docker build -t foundry .` then `docker run --rm -p 8080:8080 -e DATABASE_URL=<url> -e JWT_SECRET=x foundry`.

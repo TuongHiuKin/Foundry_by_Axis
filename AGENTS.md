@@ -63,7 +63,7 @@ docs/          product, architecture, adr, api, testing
 | Android build (AAB) | `eas build -p android --profile production` | Mobile |
 | Docker image | `docker build -t foundry .` | root |
 
-Env vars for BE: `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` (registering with this email → admin), `PORT` (default 8080). Optional AI summary: `AI_BASE_URL` (OpenAI-compatible, e.g. `https://host/v1`; empty → feature off), `AI_API_KEY`, `AI_MODEL` (default `deepseek-chat`).
+Env vars for BE: `DATABASE_URL`, `JWT_SECRET`, `ADMIN_EMAIL` (registering with this email → admin), `PORT` (default 8080). Optional AI summary: `AI_BASE_URL` (OpenAI-compatible, e.g. `https://host/v1`; empty → feature off), `AI_API_KEY`, `AI_MODEL` (default `deepseek-chat`). Optional Google sign-in: `GOOGLE_CLIENT_ID` (OAuth web client ID; empty → button hidden). Endpoints `GET /api/auth/google/config`, `POST /api/auth/google` (`google.go`, verifies ID token via Google tokeninfo, links accounts by email).
 
 ## Tests
 | Level | Framework | Folder | Command (dir) |

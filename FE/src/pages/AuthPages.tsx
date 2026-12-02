@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { post, type User } from '../api'
 import { useAuth } from '../auth'
+import { GoogleButton } from './GoogleButton'
 
 type AuthResponse = { token: string; user: User }
 
@@ -43,6 +44,7 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       <input required type="password" minLength={6} placeholder="Mật khẩu (ít nhất 6 ký tự)" value={password} onChange={(e) => setPassword(e.target.value)} />
       {error && <p className="error">{error}</p>}
       <button className="btn">{isRegister ? 'Đăng ký' : 'Đăng nhập'}</button>
+      <GoogleButton register={isRegister} />
       <p className="muted small">
         {isRegister ? <>Đã có tài khoản? <Link to="/login">Đăng nhập</Link></> : <>Chưa có tài khoản? <Link to="/register">Đăng ký</Link></>}
       </p>
